@@ -119,7 +119,7 @@ for domain in domains:
         X_pep, y = data_io_func.enc_sparse_pep(testfile, domain)
     elif ENCODING == "blosum":
         blosum = data_io_func.read_blosum_MN(blosumfile)
-        X_pep, y = data_io_func.enc_bl_pep(testfile, domain, blosum)
+        X_pep, y = data_io_func.enc_blosum_pep(testfile, domain, blosum)
     else:
         sys.stderr.write("Encoding has to be either sparse or blosum.\n")
         sys.exit(2)
