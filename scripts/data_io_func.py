@@ -1,0 +1,241 @@
+#!/usr/bin/env python
+
+"""
+Functions for data IO for neural network training.
+"""
+
+from __future__ import print_function
+import argparse
+import sys
+import os
+import time
+import csv
+
+from operator import add
+import math
+import numpy as np
+from scipy.io import netcdf
+import theano
+import theano.tensor as T
+
+import lasagne
+
+theano.config.floatX = 'float32'
+
+
+def get_sh2s(filename):
+    '''
+    return a list of the SH2 domains in for the peptides in the file
+
+    parameters:
+        - filename : file with AA seq of peptide, target and name of SH2 domain
+    returns:
+        - sh2s : list with names of the SH2 domains
+    '''
+
+    sh2s = []
+
+    infile = open(filename, "r")
+    for l in infile:
+        l = filter(None, l.strip().split())
+
+        if l[2] in sh2s:
+            break  # assumes that all sh2s are present in the first rows and then repeats again and again
+
+        sh2s.append(l[2])
+
+    # close input file:
+    infile.close()
+
+    # return data:
+    return sh2s
+
+
+def enc_sparse_pep(filename, sh2):
+    '''
+    sparse encoding of peptide, save target values
+
+    parameters:
+        - filename : file with AA seq of peptide, target and name of SH2 domain
+    returns:
+        - peptides : list of np.ndarrays containing encoded peptide sequences
+        - targets : list of np.ndarrays containing targets (log transformed IC 50 values)
+    '''
+    # define sparse AA alphabet:
+    alphabet = ["A","R","N","D","C","Q","E","G","H","I","L","K","M","F","P","S","T","W","Y","V"]
+    sparse = {}
+    count = 0
+    for aa in alphabet:
+        sparse[aa] = np.ones(20)*0.05
+        sparse[aa][count] = 0.9
+        count += 1
+    sparse["X"] = np.ones(20)*0.05
+
+    # read and encode data:
+    peptides = []
+    targets = []
+
+    infile = open(filename, "r")
+    for l in infile:
+        l = filter(None, l.strip().split())
+
+        # only add peptide and target values for the rows for this specific SH2 domain
+        if l[2] != sh2:
+            continue
+
+        # encode peptide sequence:
+        pepseq = l[0]
+        pep = np.zeros((len(pepseq), 20))
+        count = 0
+        for aa in pepseq:
+            if aa in sparse:
+                pep[count] = sparse[aa]
+                count += 1
+            else:
+                sys.stderr.write("Unknown amino acid in peptides: " + aa + ", encoding aborted!\n")
+                sys.exit(2)
+        peptides.append(pep.astype(theano.config.floatX))
+
+        try:
+            # save target value:
+            target = np.ones((1, 1)) * float(l[1])
+            targets.append(target.astype(theano.config.floatX))
+        except:
+            tmp=1
+            #sys.stderr.write("No target values "+ filename +"!\n")
+
+    # close input file:
+    infile.close()
+
+    # return data:
+    return peptides, targets
+
+
+def enc_blosum_pep(filename, sh2, blosum):
+    '''
+    blosum encoding of peptide and SH2, save target values
+
+    parameters:
+        - filename : file with AA seq of peptide, target and name of SH2 domains
+        - sh2 : name of the current SH2 domain to look for in the file
+        - blosum : dictionnary: key= AA, value= blosum encoding
+    returns:
+        - peptides : list of np.ndarrays containing encoded peptide sequences
+        - targets : list of np.ndarrays containing targets (log transformed IC 50 values)
+    '''
+
+    # read and encode data:
+    peptides = []
+    targets = []
+
+    infile = open(filename, "r")
+    for l in infile:
+        l = filter(None, l.strip().split())
+
+        # only add peptide and target values for the rows for this specific SH2 domain
+        if l[2] != sh2:
+            continue
+
+        # encode peptide sequence:
+        pepseq = l[0]
+        pep = np.zeros((len(pepseq), len(blosum["A"])))
+        count = 0
+        for aa in pepseq:
+            if aa in blosum:
+                pep[count] = blosum[aa]
+                count += 1
+            else:
+                sys.stderr.write("Unknown amino acid in peptides: " + aa + ", encoding aborted!\n")
+                sys.exit(2)
+        peptides.append(pep.astype(theano.config.floatX))
+
+        # save target values:
+        try:
+            # save target value:
+            target = np.ones((1, 1)) * float(l[1])
+            targets.append(target.astype(theano.config.floatX))
+        except:
+            tmp=1
+            #sys.stderr.write("No target values "+ filename +"!\n")
+
+    # close input file:
+    infile.close()
+
+    # return data:
+    return peptides, targets
+
+
+def read_blosum_MN(filename):
+    '''
+    read in BLOSUM matrix
+
+    parameters:
+        - filename : file containing BLOSUM matrix
+
+    returns:
+        - blosum : dictionnary AA -> blosum encoding (as list)
+    '''
+
+    # read BLOSUM matrix:
+    blosumfile = open(filename, "r")
+    blosum = {}
+    B_idx = 99
+    Z_idx = 99
+    star_idx = 99
+
+    for l in blosumfile:
+        l = l.strip()
+
+        if l[0] != '#':
+            l = filter(None, l.strip().split(" "))
+
+            if (l[0] == 'A') and (B_idx == 99):
+                B_idx = l.index('B')
+                Z_idx = l.index('Z')
+                star_idx = l.index('*')
+            else:
+                aa = str(l[0])
+                if (aa != 'B') &  (aa != 'Z') & (aa != '*'):
+                    tmp = l[1:len(l)]
+                    # tmp = [float(i) for i in tmp]
+                    # get rid of BJZ*:
+                    tmp2 = []
+                    for i in range(0, len(tmp)):
+                        if (i != B_idx) &  (i != Z_idx) & (i != star_idx):
+                            tmp2.append(round(0.2*float(tmp[i]), 2))  # divide by five
+
+                    #save in BLOSUM matrix
+                    #[i * 0.2 for i in tmp2] #scale (divide by 5)
+                    blosum[aa] = tmp2
+    blosumfile.close()
+    return(blosum)
+
+
+# modified from nntools:--------------------------------------------------------
+def pad_seqs(X, length):
+    '''
+    Convert a list of matrices into np.ndarray
+
+    parameters:
+        - X : list of np.ndarray
+            List of matrices
+        - length : int
+            Desired sequence length.  Smaller sequences will be padded with 0s,
+            longer will be truncated.
+        - batch_size : int
+            Mini-batch size
+
+    returns:
+        - X_batch : np.ndarray
+            Tensor of time series matrix batches,
+            shape=(n_batches, length, n_features)
+    '''
+
+    n_seqs = len(X)
+    n_features = X[0].shape[1]
+
+    X_pad = np.zeros((n_seqs, length, n_features), dtype=theano.config.floatX)
+    for i in range(0, len(X)):
+        X_pad[i, :X[i].shape[0], :n_features] = X[i]
+    return X_pad
+
