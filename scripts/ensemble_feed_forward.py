@@ -143,7 +143,7 @@ for domain in domains:
     y = data_io_func.pad_seqs(y, T_LEN)
 
     # save Amino Acid sequences:
-    pep_aa = data_io_func.get_pep_aa_mhc(testfile, domain, MAX_PEP_SEQ_LEN)
+    pep_aa = data_io_func.get_pep_aa_sh2(testfile, domain, MAX_PEP_SEQ_LEN)
 
     ################################################################################
     #   PREDICT SINGLE NETWORKS
