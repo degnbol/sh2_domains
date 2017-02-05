@@ -13,7 +13,7 @@ echo -e "feed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t500\t20" >> 
 ################################################################################
 
 ./shell_scripts/submit_training_jobs_feed_forward.sh \
-    /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/blosum_lr_0.05_hid_20_sigmoid_1 \
+    /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/blosum_lr_0.05_hid_20_sigmoid_1/domains \
     /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_DATA3/partitions/sigmoid_1 \
     /home/projects/vaccine/people/s134801/sh2_domains/scripts/train_feed_forward.py \
     hyper_params.txt
@@ -23,13 +23,11 @@ echo -e "feed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t500\t20" >> 
 #   PREDICT NETS
 ################################################################################
 
-./shell_scripts/submit_ensemble_jobs_lstm_old.sh \
-    /home/projects/vaccine/people/s134801/sh2/pan_spec/pan_DATA1_200_1 \
-    /home/projects/vaccine/people/s134801/data/sh2_pan/partitions/sigmoid.0.4 \
-    /home/projects/vaccine/people/s134801/data/sh2_pan/sh2_sequences/sh2_sequences.txt \
-    /home/projects/vaccine/people/s134801/sh2/scripts \
-    blosum \
-    1
+./shell_scripts/submit_ensemble_jobs_feed_forward.sh \
+    /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/blosum_lr_0.05_hid_20_sigmoid_1/domains \
+    /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_DATA3/partitions/sigmoid_1 \
+    /home/projects/vaccine/people/s134801/sh2_domains/scripts/train_feed_forward.py \
+    hyper_params.txt
 
 
 cd /home/projects/vaccine/people/s134801/sh2/pan_spec/pan_DATA1_200_1/

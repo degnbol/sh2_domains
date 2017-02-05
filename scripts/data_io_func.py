@@ -239,3 +239,29 @@ def pad_seqs(X, length):
         X_pad[i, :X[i].shape[0], :n_features] = X[i]
     return X_pad
 
+
+def get_pep_aa_sh2(filename, sh2, MAX_PEP_SEQ_LEN):
+    '''
+    read AA seq of peptides and SH2 domain from text file
+
+    parameters:
+        - filename : file in which data is stored
+    returns:
+        - pep_aa : list of amino acid sequences of peptides (as string)
+        - sh2 : name of current SH2 domain
+    '''
+    pep_aa = []
+    infile = open(filename, "r")
+
+    for l in infile:
+        l = filter(None, l.strip().split())
+
+        # only use peptide for the rows for this specific SH2 domain
+        if l[2] != sh2:
+            continue
+
+        if len(l[0]) <= MAX_PEP_SEQ_LEN:
+            pep_aa.append(l[0])
+    infile.close()
+
+    return pep_aa

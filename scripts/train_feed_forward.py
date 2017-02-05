@@ -283,7 +283,6 @@ for domain in domains:
         X_val, y_val = data_io_func.enc_sparse_pep(valfile, domain)
     elif ENCODING == "blosum":
         blosum = data_io_func.read_blosum_MN(blosumfile)
-
         X_train, y_train = data_io_func.enc_blosum_pep(trainfile, domain, blosum)
         X_val, y_val = data_io_func.enc_blosum_pep(valfile, domain, blosum)
     else:
