@@ -112,7 +112,7 @@ for domain in domains:
     # find full paths for model files for ensemble
     ensemble = []
     for ensemblename in ensemblelist:
-        ensemble.append(work_dir + '/' + domain + '/' + ensemblename)
+        ensemble.append(open(work_dir + '/' + domain + '/' + ensemblename, 'rb'))
 
     # encode data (list of numpy nd-arrays):
     if ENCODING == "sparse":
@@ -178,13 +178,9 @@ for domain in domains:
                 print("# N_HID: " + str(N_HID))
                 W_INIT = hyper_params[5]
 
-                network, in_pep = NN_func.build_feed_forward(
-                                        n_features=N_FEATURES,
-                                        seq_len=SEQ_LEN,
-                                        activation=ACTIVATION,
-                                        dropout=DROPOUT,
-                                        n_hid=N_HID,
-                                        w_init=W_INIT)
+                network, in_pep = NN_func.build_feed_forward(n_features=N_FEATURES, seq_len=SEQ_LEN,
+                                                             activation=ACTIVATION, dropout=DROPOUT, n_hid=N_HID,
+                                                             w_init=W_INIT)
 
             else:
                 sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
