@@ -72,10 +72,11 @@ while read l; do
     line=(${l//$'\t'/:})
     IFS=':' read -a h_params <<< "$line"
 
+    arch="${h_params[0]}"
     data_enc="${h_params[4]}"
 
 
-    if [ "${h_params[0]}" != "architecture" ];then
+    if [ "$arch" != "architecture" ];then
         let count=count+1
 
         # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.

@@ -84,7 +84,7 @@ while read l; do
     epochs="${h_params[8]}"
     batch_size="${h_params[9]}"
 
-    if [ "${h_params[0]}" != "architecture" ];then
+    if [ "$arch" != "architecture" ];then
         let count=count+1
 
         # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.
