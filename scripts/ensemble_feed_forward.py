@@ -215,13 +215,13 @@ for domain in domains:
     #   PRINT RESULTS TABLE
     ################################################################################
     print("# Printing results...")
-    assert pred.shape[0] == y.shape[0] == len(pep_aa) == len(domain)
+    assert pred.shape[0] == y.shape[0] == len(pep_aa)
     outfile = open(work_dir + '/' + domain + '/' + outfilename, "w")
 
     outfile.write("peptide\tSH2\tprediction\ttarget\n")
-    y=y.flatten()
+    y = y.flatten()
     for i in range(0, len(pep_aa)):
-        outfile.write(pep_aa[i] + "\t" + domain[i] + "\t" + str(pred[i]) + "\t" + str(y[i]) + "\n")
+        outfile.write(pep_aa[i] + "\t" + domain + "\t" + str(pred[i]) + "\t" + str(y[i]) + "\n")
 
     # calculate PCC:
     pcc, pval = pearsonr(pred.flatten(), y.flatten())
