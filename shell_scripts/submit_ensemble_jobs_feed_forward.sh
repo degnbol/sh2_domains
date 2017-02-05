@@ -97,7 +97,7 @@ while read l; do
                     -encoding $data_enc \
                     -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                     -max_pep_seq_length -1 \
-                    -work_dir $DIR \
+                    -work_dir $DIR/domains \
                     -out test/t.$t.$arch.$count.txt \
                     -ensemblelist"
 

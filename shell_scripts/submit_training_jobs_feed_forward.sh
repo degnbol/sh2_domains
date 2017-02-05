@@ -116,7 +116,7 @@ while read l; do
                             -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                             -max_pep_seq_length -1 \
                             -epochs $epochs \
-                            -work_dir $DIR \
+                            -work_dir $DIR/domains \
                             -model_out training/params/params.t.$t.v.$v.$arch.$count.npz \
                             -print_out training/pred/pred.t.$t.v.$v.$arch.$count.txt \
                             -architecture $arch \
