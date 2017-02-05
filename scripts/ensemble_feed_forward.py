@@ -112,7 +112,7 @@ for domain in domains:
     # find full paths for model files for ensemble
     ensemble = []
     for ensemblename in ensemblelist:
-        ensemble.append(open(work_dir + '/' + domain + '/' + ensemblename, 'rb'))
+        ensemble.append(work_dir + '/' + domain + '/' + ensemblename)
 
     # encode data (list of numpy nd-arrays):
     if ENCODING == "sparse":
@@ -156,9 +156,7 @@ for domain in domains:
     count = 0
     old_hyper_params = ''
 
-    for l in ensemble:
-
-        paramfile = l[0]
+    for paramfile in ensemble:
 
         # LOAD PARAMETERS:----------------------------------------------------------
         # load parameters of best model:
