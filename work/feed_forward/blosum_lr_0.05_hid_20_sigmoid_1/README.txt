@@ -13,9 +13,9 @@ echo -e "lstm\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t500\t20" >> feed_for
 ################################################################################
 
 ./shell_scripts/submit_training_jobs_feed_forward.sh \
-    /home/projects/vaccine/people/s134801/SH2_domains/feed_forward/blosum_lr_0.05_hid_20_sigmoid_1 \
-    /home/projects/vaccine/people/s134801/data/SH2_DATA3/partitions/sigmoid_1 \
-    /home/projects/vaccine/people/s134801/SH2_domains/scripts/train_feed_forward.py \
+    /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/blosum_lr_0.05_hid_20_sigmoid_1 \
+    /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_DATA3/partitions/sigmoid_1 \
+    /home/projects/vaccine/people/s134801/sh2_domains/scripts/train_feed_forward.py \
     hyper_params.txt
 
 
