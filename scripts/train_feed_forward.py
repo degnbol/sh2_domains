@@ -267,7 +267,8 @@ for domain in domains:
     # open print file for editing
     printing = open(printpath, 'w')
     # remove any leftover model file
-    os.remove(modelpath)
+    if os.path.isfile(modelpath):
+        os.remove(modelpath)
 
     if SEED != -1:
         printing.write("# Setting seed for random number generation...\n")
