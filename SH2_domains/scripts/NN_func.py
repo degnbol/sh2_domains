@@ -1,0 +1,130 @@
+#!/usr/bin/env python
+
+"""
+Functions for specifying convolutional neural network architectures.
+"""
+
+from __future__ import print_function
+import argparse
+import sys
+import os
+import time
+
+import numpy as np
+from scipy.io import netcdf
+import theano
+import theano.tensor as T
+
+import lasagne
+
+theano.config.floatX='float32'
+
+
+def set_activation(activation):
+    '''
+    Set activation function
+
+    parameters:
+        - activation : string (name of activation function)
+    returns:
+        - lasagne option
+    '''
+    # set activation function:
+    if activation == "sigmoid":
+        return lasagne.nonlinearities.sigmoid
+    elif activation == "rectify":
+        return lasagne.nonlinearities.rectify
+    elif activation == "leaky_rectify":
+        return lasagne.nonlinearities.leaky_rectify
+    elif activation == "very_leaky_rectify":
+        return lasagne.nonlinearities.very_leaky_rectify
+    elif activation == "tanh":
+        return lasagne.nonlinearities.tanh
+    else:
+        sys.stderr.write("Unknown activation function (option -activation)!\n")
+        sys.exit(2)
+
+
+def set_w_init(w_init):
+    '''
+    Set weight initialization
+
+    parameters:
+        - w_init : string (name of weight initilization)
+    returns:
+        - lasagne option
+    '''
+    if w_init == "normal":
+        return lasagne.init.Normal(std=0.05)
+    elif w_init == "uniform":
+        return lasagne.init.Uniform(range=0.05)
+    elif w_init == "constant":
+        return lasagne.init.Constant()
+    elif w_init == "glorot_normal":
+        return lasagne.init.GlorotNormal()
+    elif w_init == "glorot_uniform":
+        return lasagne.init.GlorotUniform()
+    elif w_init == "choice":
+        return lasagne.init.Choice(values=[-0.1, 0.1])
+    else:
+        sys.stderr.write("Unknown weight initialization (option -w_init)!\n")
+        sys.exit(2)
+
+
+# define feed forward network:--------------------------------------------------------
+def build_feed_forward(n_features, seq_len, activation, dropout, n_hid, w_init):
+
+    # set activation function:
+    nonlin = set_activation(activation)
+    # set weight initialization:
+    winit = set_w_init(w_init)
+    # input layer:
+    l_in= lasagne.layers.InputLayer((None, seq_len, n_features))
+    # add a dropout layer:
+    l_in_drop = lasagne.layers.DropoutLayer(l_in, p=dropout)
+
+    if n_hid > 0:
+        # add hidden layer:
+        l_hid = lasagne.layers.DenseLayer(l_in_drop, num_units=n_hid, nonlinearity=nonlin, W=winit, b=winit)
+    else:
+        # just call the unedited input layer the hidden layer and use it.
+        l_hid = l_in_drop
+
+    # add a dropout layer:
+    l_hid_drop = lasagne.layers.DropoutLayer(l_hid, p=dropout)
+    # output layer:
+    l_out = lasagne.layers.DenseLayer(l_hid_drop, num_units=1, nonlinearity=lasagne.nonlinearities.sigmoid, W=winit,
+                                      b=winit)
+
+    return l_out, l_in
+
+
+# define LSTM network:-----------------------------------------------------
+def build_lstm(n_features, n_lstm, activation, dropout, n_hid, w_init):
+
+    # set activation function:
+    nonlin = set_activation(activation)
+    # set weight initialization:
+    winit = set_w_init(w_init)
+    # input layer:
+    l_in = lasagne.layers.InputLayer((None, None, n_features))
+    # mask layer:
+    l_in_mask = lasagne.layers.InputLayer((None, None))
+    # LSTM layer:
+    l_lstm = lasagne.layers.LSTMLayer(l_in, num_units=n_lstm, peepholes=False, learn_init=True,
+                                      nonlinearity=lasagne.nonlinearities.tanh, mask_input=l_in_mask,
+                                      only_return_final=True)
+    # batch normalization:
+    l_lstm_bn = lasagne.layers.batch_norm(l_lstm)
+    # hidden layer:
+    l_dense = lasagne.layers.DenseLayer(l_lstm_bn, num_units=n_hid, nonlinearity=nonlin, W=winit)
+    # batch normalization:
+    l_dense_bn = lasagne.layers.batch_norm(l_dense)
+    # add a dropout layer:
+    l_dense_drop = lasagne.layers.DropoutLayer(l_dense_bn, p=dropout)
+    # output layer:
+    l_out = lasagne.layers.DenseLayer(l_dense_drop, num_units=1, nonlinearity=lasagne.nonlinearities.sigmoid, W=winit)
+
+    return l_out, l_in, l_in_mask
+
+
