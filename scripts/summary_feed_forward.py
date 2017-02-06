@@ -20,11 +20,16 @@ from sklearn.metrics import roc_auc_score
 
 parser = argparse.ArgumentParser()
 parser.add_argument('-work_dir', '--working_directory',  help="Directory containing all domains")
-parser.add_argument('-prediction_file', '--prediction_file', help="File containing all peptides, their prediction and target value")
+parser.add_argument('-prediction_file', '--prediction_file',
+                    help="File containing all peptides, their prediction and target value")
 parser.add_argument('-out', '--outfile',  help="File to store output table")
 parser.add_argument('-data_enc', '--data_encoding', help="Encoding of peptides with either sparse or BLOSUM")
 parser.add_argument('-lr', '--learning_rate', help="Learning rate used for the models")
 parser.add_argument('-n_hid', '--hidden_nodes', help="Number of hidden nodes used")
+parser.add_argument('-transform', '--transformation',
+                    help="If the transformation used is specified, the values are transformed back to find correlations")
+parser.add_argument('-b', '--beta', help="For a sigmoid transformation a beta value can be specified, default=1",
+                    default=1)
 args = parser.parse_args()
 
 # get data file:
@@ -65,6 +70,36 @@ else:
     sys.stderr.write("Please specify number of hidden nodes!\n")
     sys.exit(2)
 
+# get transformation and possibly beta
+if args.transformation is not None:
+    if args.transformation == 'sigmoid':
+        transform = args.transformation
+        if args.beta is not None:
+            try:
+                beta = float(args.beta)
+            except argparse.ArgumentError:
+                sys.stderr.write("Problem with beta value!\n")
+                sys.exit(2)
+        else:
+            # this code should never be reachable since there is specified a default value in argparse
+            beta = 1
+    else:
+        sys.stderr.write("Unknown transformation specified!\n")
+        sys.exit(2)
+else:
+    transform = None
+
+
+# define inverse functions
+def inverse_sigmoid(target, beta):
+
+    zscore = target
+    # since it is a piecewise function we have to only transform the values that are not zero and leave the rest
+    zscore[target != 0] = -np.log(1 / target[target != 0] - 1) * beta + 2
+
+    return zscore
+
+
 ################################################################################
 #  MAIN
 ################################################################################
@@ -84,7 +119,7 @@ with open(outfile, 'w') as out:
     for domain in domains:
 
         filepath = work_dir + '/' + domain + '/' + prediction_file
-        print("Filepath is " + filepath)
+        print("# Filepath is " + filepath)
         # check if file is present
         if not os.path.isfile(filepath):
             print("File missing.")
@@ -106,7 +141,14 @@ with open(outfile, 'w') as out:
         y = np.array(y)
         assert pred.shape[0] == y.shape[0]
 
-        print("calculate PCC, spearman and AUC.")
+        if transform is not None:
+            print("# Transforming prediction and target values back to z-scores.")
+
+            if transform == 'sigmoid':
+                pred = inverse_sigmoid(pred, beta)
+                y = inverse_sigmoid(y, beta)
+
+        print("# Calculate PCC, spearman and AUC.")
         # PCC
         pcc, pval = pearsonr(pred.flatten(), y.flatten())
         # spearman
