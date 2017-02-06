@@ -118,15 +118,15 @@ while read l; do
            -beta $beta"
         fi
 
-        rm -f $DIR/logs/cmds/sum_cmds.sh
-        echo "#!/bin/bash" >> $DIR/logs/cmds/sum_cmds.sh
-        echo $cmd >> $DIR/logs/cmds/sum_cmds.sh
-        echo "sleep 60" >> $DIR/logs/cmds/sum_cmds.sh
-        echo "exit 0" >> $DIR/logs/cmds/sum_cmds.sh
-        rm -f $DIR/logs/error/sum_err.txt
-        rm -f $DIR/logs/out/sum_out.txt
+        rm -f $DIR/logs/cmds/sum_cmds.$count.sh
+        echo "#!/bin/bash" >> $DIR/logs/cmds/sum_cmds.$count.sh
+        echo $cmd >> $DIR/logs/cmds/sum_cmds.$count.sh
+        echo "sleep 60" >> $DIR/logs/cmds/sum_cmds.$count.sh
+        echo "exit 0" >> $DIR/logs/cmds/sum_cmds.$count.sh
+        rm -f $DIR/logs/error/sum_err.$count.txt
+        rm -f $DIR/logs/out/sum_out.$count.txt
 
-        qsub -W group_list=vaccine -A vaccine -N sum.feed_forward.log -e $DIR/logs/error/sum_err.txt -o $DIR/logs/out/sum_out.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/sum_cmds.sh
+        qsub -W group_list=vaccine -A vaccine -N sum.feed_forward.$count.log -e $DIR/logs/error/sum_err.$count.txt -o $DIR/logs/out/sum_out.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/sum_cmds.$count.sh
 
         # wait before submitting next job to give it time to compile
         sleep 3
