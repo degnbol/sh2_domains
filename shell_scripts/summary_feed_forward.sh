@@ -103,7 +103,7 @@ while read l; do
                 $script \
                 -work_dir $DIR/domains \
                 -prediction_file test/all_feed_forward.$count.txt \
-                -out $DIR/summary.txt \
+                -out $DIR/summary.$count.txt \
                 -data_enc $data_enc \
                 -lr $learning_rate \
                 -n_hid $n_hid"
