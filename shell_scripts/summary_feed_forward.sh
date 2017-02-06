@@ -36,9 +36,9 @@ fi
 #  Concat predictions into one file
 ################################################################################
 
-for domain in $DIR
+for domain in $DIR/domains/*
 do
-    TESTDIR="$DIR/domains/$DOMAIN/test"
+    TESTDIR="$domain/test"
 
     # put header into a new collection file
     head -1 $TESTDIR/t.0.feed_forward.txt > $TESTDIR/all_feed_forward.txt
