@@ -78,6 +78,7 @@ while read l; do
                 /home/projects/vaccine/people/vaju/anaconda/bin/python \
                 $script \
                 -work_dir $DIR/domains \
+                -prediction_file test/all_feed_forward.$count.txt \
                 -out $DIR/summary.txt \
                 -data_enc $data_enc \
                 -lr $learning_rate \
@@ -91,7 +92,7 @@ while read l; do
         rm -f $DIR/logs/error/sum_err.txt
         rm -f $DIR/logs/out/sum_out.txt
 
-        qsub -W group_list=vaccine -A vaccine -N sum.feed_forward.log -e $DIR/logs/error/sum_err.txt -o $DIR/logs/out/sum_out.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=0:30:00 $DIR/logs/cmds/sum_cmds.sh
+        qsub -W group_list=vaccine -A vaccine -N sum.feed_forward.log -e $DIR/logs/error/sum_err.txt -o $DIR/logs/out/sum_out.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/sum_cmds.sh
 
         # wait before submitting next job to give it time to compile
         sleep 3

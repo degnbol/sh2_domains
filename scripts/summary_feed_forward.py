@@ -20,6 +20,7 @@ from sklearn.metrics import roc_auc_score
 
 parser = argparse.ArgumentParser()
 parser.add_argument('-work_dir', '--working_directory',  help="Directory containing all domains")
+parser.add_argument('-prediction_file', '--prediction_file', help="File containing all peptides, their prediction and target value")
 parser.add_argument('-out', '--outfile',  help="File to store output table")
 parser.add_argument('-data_enc', '--data_encoding', help="Encoding of peptides with either sparse or BLOSUM")
 parser.add_argument('-lr', '--learning_rate', help="Learning rate used for the models")
@@ -31,6 +32,12 @@ if args.working_directory is not None:
     work_dir = args.working_directory
 else:
     sys.stderr.write("Please specify working directory!\n")
+    sys.exit(2)
+
+if args.prediction_file is not None:
+    prediction_file = args.prediction_file
+else:
+    sys.stderr.write("Please specify prediction file!\n")
     sys.exit(2)
 
 # get outfile:
@@ -76,7 +83,7 @@ with open(outfile, 'w') as out:
 
     for domain in domains:
 
-        filepath = work_dir + '/' + domain + '/test/all_feed_forward.txt'
+        filepath = work_dir + '/' + domain + '/' + prediction_file
         print("Filepath is " + filepath)
         # check if file is present
         if not os.path.isfile(filepath):
