@@ -94,8 +94,10 @@ else:
 def inverse_sigmoid(target, beta):
 
     zscore = target.copy()
+    nonzero_zscore = zscore[target != 0]
+    assert np.all(nonzero_zscore)
     # since it is a piecewise function we have to only transform the values that are not zero and leave the rest
-    zscore[target != 0] = -np.log(1 / zscore[target != 0] - 1) * beta + 2
+    zscore[target != 0] = -np.log(1 / nonzero_zscore - 1) * beta + 2
 
     return zscore
 
@@ -145,6 +147,7 @@ with open(outfile, 'w') as out:
             print("# Transforming prediction and target values back to z-scores.")
 
             if transform == 'sigmoid':
+                print("# using the inverse of sigmoid transformation with beta=" + str(beta) + ".")
                 pred = inverse_sigmoid(pred, beta)
                 y = inverse_sigmoid(y, beta)
 
