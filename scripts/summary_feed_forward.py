@@ -94,11 +94,10 @@ else:
 def inverse_sigmoid(target, beta):
 
     zscore = target.copy()
-    nonzero_zscore = zscore[target != 0]
-    assert np.all(nonzero_zscore)
-    assert not np.any(nonzero_zscore == 1)
-    # since it is a piecewise function we have to only transform the values that are not zero and leave the rest
-    zscore[target != 0] = -np.log(1 / nonzero_zscore - 1) * beta + 2
+    # since it is a piecewise function
+    zscore[target <= 0] = 0
+    zscore[target > 0 & target < 1] = -np.log(1 / zscore[target > 0 & target < 1] < 1 - 1) * beta + 2
+    zscore[target >= 1] = max(zscore[target > 0 & target < 1])
 
     return zscore
 
