@@ -33,29 +33,8 @@ fi
 
 
 ################################################################################
-#  Concat predictions into one file
+#  Main
 ################################################################################
-
-for domain in $DIR/domains/*
-do
-    TESTDIR="$domain/test"
-
-    # put header into a new collection file
-    head -1 $TESTDIR/t.0.feed_forward.txt > $TESTDIR/all_feed_forward.txt
-
-    # add each test set prediction and target value row to the file
-    CVfolds="0 1 2 3 4"
-    for t in $CVfolds
-    do
-        cat $TESTDIR/t.0.feed_forward.txt | grep -v '#' | grep -v 'peptide' >> $TESTDIR/all_feed_forward.txt
-    done
-done
-
-
-################################################################################
-#  Find performance of each domain and create a summary file
-################################################################################
-
 
 # count is changing to allow for multiple setting in the same hyper param file on separate lines
 count=0
@@ -73,6 +52,26 @@ while read l; do
     if [ "$arch" != "architecture" ];then
 
         let count=count+1
+
+
+        # collect all predictions in a single file
+
+        for domain in $DIR/domains/*
+        do
+            TESTDIR="$domain/test"
+
+            # put header into a new collection file
+            head -1 $TESTDIR/t.0.feed_forward.$count.txt > $TESTDIR/all_feed_forward.$count.txt
+
+            # add each test set prediction and target value row to the file
+            CVfolds="0 1 2 3 4"
+            for t in $CVfolds
+            do
+                cat $TESTDIR/t.$t.feed_forward.$count.txt | grep -v '#' | grep -v 'peptide' >> $TESTDIR/all_feed_forward.$count.txt
+            done
+        done
+
+        # create summary file with overview of performance for each SH2 domain
 
         cmd="OMP_NUM_THREADS=1 \
                 THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
