@@ -1,0 +1,104 @@
+#!/bin/bash
+
+###################################################################################
+#  Get arguments
+###################################################################################
+
+echo "Args: " $1
+
+if [ -z "$1" ]; then
+   echo "Path to main directory missing!"
+   exit
+else
+    DIR=$1
+fi
+
+echo "Args: " $2
+
+if [ -z "$2" ]; then
+   echo "Path to script missing!"
+   exit
+else
+    script=$2
+fi
+
+echo "Args: " $3
+
+if [ -z "$3" ]; then
+   echo "Path to hyper param file missing!"
+   exit
+else
+    hp_file=$3
+fi
+
+
+################################################################################
+#  Concat predictions into one file
+################################################################################
+
+for domain in $DIR
+do
+    TESTDIR="$DIR/domains/$DOMAIN/test"
+
+    # put header into a new collection file
+    head -1 $TESTDIR/t.0.feed_forward.txt > $TESTDIR/all_feed_forward.txt
+
+    # add each test set prediction and target value row to the file
+    CVfolds="0 1 2 3 4"
+    for t in $CVfolds
+    do
+        cat $TESTDIR/t.0.feed_forward.txt | grep -v '#' | grep -v 'peptide' >> $TESTDIR/all_feed_forward.txt
+    done
+done
+
+
+################################################################################
+#  Find performance of each domain and create a summary file
+################################################################################
+
+
+# count is changing to allow for multiple setting in the same hyper param file on separate lines
+count=0
+
+while read l; do
+    # get parameter values
+    line=(${l//$'\t'/:})
+    IFS=':' read -a h_params <<< "$line"
+
+    arch="${h_params[0]}"
+    data_enc="${h_params[4]}"
+    learning_rate="${h_params[6]}"
+    n_hid="${h_params[7]}"
+
+    if [ "$arch" != "architecture" ];then
+
+        let count=count+1
+
+        cmd="OMP_NUM_THREADS=1 \
+                THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
+                /home/projects/vaccine/people/vaju/anaconda/bin/python \
+                $script \
+                -work_dir $DIR/domains \
+                -out $DIR/summary.txt \
+                -data_enc $data_enc \
+                -lr $learning_rate \
+                -n_hid $n_hid"
+
+        rm -f $DIR/logs/cmds/sum_cmds.sh
+        echo "#!/bin/bash" >> $DIR/logs/cmds/sum_cmds.sh
+        echo $cmd >> $DIR/logs/cmds/sum_cmds.sh
+        echo "sleep 60" >> $DIR/logs/cmds/sum_cmds.sh
+        echo "exit 0" >> $DIR/logs/cmds/sum_cmds.sh
+        rm -f $DIR/logs/error/sum_err.txt
+        rm -f $DIR/logs/out/sum_out.txt
+
+        qsub -W group_list=vaccine -A vaccine -N sum.feed_forward.log -e $DIR/logs/error/sum_err.txt -o $DIR/logs/out/sum_out.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=0:30:00 $DIR/logs/cmds/sum_cmds.sh
+
+        # wait before submitting next job to give it time to compile
+        sleep 3
+    fi
+done < $DIR/$hp_file
+
+
+
+
