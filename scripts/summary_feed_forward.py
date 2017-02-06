@@ -93,9 +93,9 @@ else:
 # define inverse functions
 def inverse_sigmoid(target, beta):
 
-    zscore = target
+    zscore = target.copy()
     # since it is a piecewise function we have to only transform the values that are not zero and leave the rest
-    zscore[target != 0] = -np.log(1 / target[target != 0] - 1) * beta + 2
+    zscore[target != 0] = -np.log(1 / zscore[target != 0] - 1) * beta + 2
 
     return zscore
 
