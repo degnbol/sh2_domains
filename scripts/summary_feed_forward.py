@@ -96,8 +96,8 @@ def inverse_sigmoid(target, beta):
     zscore = target.copy()
     # since it is a piecewise function
     zscore[target <= 0] = 0
-    zscore[target > 0 & target < 1] = -np.log(1 / zscore[target > 0 & target < 1] < 1 - 1) * beta + 2
-    zscore[target >= 1] = max(zscore[target > 0 & target < 1])
+    zscore[(target > 0) & (target < 1)] = -np.log(1 / zscore[(target > 0) & (target < 1)] < 1 - 1) * beta + 2
+    zscore[target >= 1] = max(zscore[(target > 0) & (target < 1)])
 
     return zscore
 
