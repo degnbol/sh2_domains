@@ -31,7 +31,7 @@ echo -e "feed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.1\t15\t500\t20" >> w
   hyper_params.txt
 
 ################################################################################
-#  Collect results
+#  Summary
 ################################################################################
 
 ./shell_scripts/summary_feed_forward.sh \
@@ -39,7 +39,3 @@ echo -e "feed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.1\t15\t500\t20" >> w
   /home/projects/vaccine/people/s134801/sh2_domains/scripts/summary_feed_forward.py \
   hyper_params.txt \
   sigmoid
-
-# from local:
-
-scp s134801@computerome.cbs.dtu.dk:/home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/blosum_lr_0.05_hid_20_sigmoid_1/summary.txt "/Users/christian/Google Drev/Special course in SH2/local_work/"
