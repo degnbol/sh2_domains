@@ -57,6 +57,9 @@ fi
 if [ ! -d $DIR/logs/out ]; then
   mkdir $DIR/logs/out
 fi
+if [ ! -d $DIR/domains ]; then
+  mkdir $DIR/domains
+fi
 
 ################################################################################
 #   TRAIN CNNs
