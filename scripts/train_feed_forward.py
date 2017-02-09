@@ -238,6 +238,7 @@ else:
 domains = data_io_func.get_sh2s(trainfile)
 # train for each domain
 for domain in domains:
+    print("# Training on domain " + domain)
 
     # make folders for the specific domain
     if not os.path.exists(work_dir + '/' + domain):
@@ -259,10 +260,11 @@ for domain in domains:
         for line in printing:
             if "Done!" in line:
                 done = True
+                print("# Domain " + domain + " is already trained. Skipping.")
                 break
         printing.close()
         if done:
-            break
+            continue
 
     # open print file for editing
     printing = open(printpath, 'w')

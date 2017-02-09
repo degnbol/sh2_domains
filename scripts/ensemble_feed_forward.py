@@ -98,6 +98,7 @@ print("# Loading data...")
 domains = data_io_func.get_sh2s(testfile)
 # train for each domain
 for domain in domains:
+    print("# Training on domain " + domain)
 
     # make folders for the specific domain
     if not os.path.exists(work_dir + '/' + domain):
