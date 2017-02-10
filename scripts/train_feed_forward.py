@@ -239,17 +239,6 @@ domains = data_io_func.get_sh2s(trainfile)
 # train for each domain
 for domain in domains:
     print("# Training on domain " + domain)
-
-    # make folders for the specific domain
-    if not os.path.exists(work_dir + '/' + domain):
-        os.mkdir(work_dir + '/' + domain)
-    if not os.path.exists(work_dir + '/' + domain + "/training"):
-        os.mkdir(work_dir + '/' + domain + "/training")
-    if not os.path.exists(work_dir + '/' + domain + "/training/params"):
-        os.mkdir(work_dir + '/' + domain + "/training/params")
-    if not os.path.exists(work_dir + '/' + domain + "/training/pred"):
-        os.mkdir(work_dir + '/' + domain + "/training/pred")
-
     # find full paths for modelfile and printfile
     modelpath = work_dir + '/' + domain + '/' + modelfile
     printpath = work_dir + '/' + domain + '/' + printfile

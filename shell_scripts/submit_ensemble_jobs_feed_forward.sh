@@ -5,7 +5,6 @@
 ###################################################################################
 
 echo "Args: " $1
-
 if [ -z "$1" ]; then
    echo "Path to working directory missing!"
    exit
@@ -14,7 +13,6 @@ else
 fi
 
 echo "Args: " $2
-
 if [ -z "$2" ]; then
    echo "Path to data directory missing!"
    exit
@@ -23,7 +21,6 @@ else
 fi
 
 echo "Args: " $3
-
 if [ -z "$3" ]; then
    echo "Path to python script missing!"
    exit
@@ -31,9 +28,7 @@ else
     script=$3
 fi
 
-
 echo "Args: " $4
-
 if [ -z "$4" ]; then
    echo "Hyper parameter file missing!"
    exit
@@ -57,6 +52,28 @@ fi
 if [ ! -d $DIR/logs/out ]; then
   mkdir $DIR/logs/out
 fi
+
+for domain in `basename $DIR/domains/*`; do
+    if [ ! -d $DIR/domains/$domain ]; then
+        echo "Domain missing: " $domain
+        exit
+    fi
+    if [ ! -d $DIR/domains/$domain/training ]; then
+        echo "training path missing for: " $domain
+        exit
+    fi
+    if [ ! -d $DIR/domains/$domain/training/params ]; then
+        echo "params path missing for: " $domain
+        exit
+    fi
+    if [ ! -d $DIR/domains/$domain/training/pred ]; then
+        echo "pred path missing for: " $domain
+        exit
+    fi
+    if [ ! -d $DIR/domains/$domain/test ]; then
+        mkdir $DIR/domains/$domain/test
+    fi
+done
 
 ################################################################################
 #   TRAIN CNNs

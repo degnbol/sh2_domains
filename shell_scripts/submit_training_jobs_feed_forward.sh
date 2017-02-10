@@ -5,7 +5,6 @@
 ###################################################################################
 
 echo "Args: " $1
-
 if [ -z "$1" ]; then
    echo "Path to working directory missing!"
    exit
@@ -14,7 +13,6 @@ else
 fi
 
 echo "Args: " $2
-
 if [ -z "$2" ]; then
    echo "Path to data directory missing!"
    exit
@@ -22,23 +20,30 @@ else
     DATA=$2
 fi
 
+# it is assumed that this file has all domains.
+# It is not (yet) implemented that you can use a subset of the available domains.
 echo "Args: " $3
-
 if [ -z "$3" ]; then
+   echo "Path to file with domain names missing!"
+   exit
+else
+    domain_file=$3
+fi
+
+echo "Args: " $4
+if [ -z "$4" ]; then
    echo "Path to python script missing!"
    exit
 else
-    script=$3
+    script=$4
 fi
 
-
-echo "Args: " $4
-
-if [ -z "$4" ]; then
+echo "Args: " $5
+if [ -z "$5" ]; then
    echo "Hyper parameter file missing!"
    exit
 else
-    hp_file=$4
+    hp_file=$5
 fi
 
 ################################################################################
@@ -60,6 +65,21 @@ fi
 if [ ! -d $DIR/domains ]; then
   mkdir $DIR/domains
 fi
+
+for domain in `cat domain_file`; do
+    if [ ! -d $DIR/domains/$domain ]; then
+        mkdir $DIR/domains/$domain
+    fi
+    if [ ! -d $DIR/domains/$domain/training ]; then
+        mkdir $DIR/domains/$domain/training
+    fi
+    if [ ! -d $DIR/domains/$domain/training/params ]; then
+        mkdir $DIR/domains/$domain/training/params
+    fi
+    if [ ! -d $DIR/domains/$domain/training/pred ]; then
+        mkdir $DIR/domains/$domain/training/pred
+    fi
+done
 
 ################################################################################
 #   TRAIN CNNs
