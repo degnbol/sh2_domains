@@ -53,25 +53,27 @@ if [ ! -d $DIR/logs/out ]; then
   mkdir $DIR/logs/out
 fi
 
-for domain in `basename $DIR/domains/*`; do
-    if [ ! -d $DIR/domains/$domain ]; then
+for domainpath in $DIR/domains/*; do
+    domain=`basename $domainpath`
+
+    if [ ! -d $domainpath ]; then
         echo "Domain missing: " $domain
         exit
     fi
-    if [ ! -d $DIR/domains/$domain/training ]; then
+    if [ ! -d $domainpath/training ]; then
         echo "training path missing for: " $domain
         exit
     fi
-    if [ ! -d $DIR/domains/$domain/training/params ]; then
+    if [ ! -d $domainpath/training/params ]; then
         echo "params path missing for: " $domain
         exit
     fi
-    if [ ! -d $DIR/domains/$domain/training/pred ]; then
+    if [ ! -d $domainpath/training/pred ]; then
         echo "pred path missing for: " $domain
         exit
     fi
-    if [ ! -d $DIR/domains/$domain/test ]; then
-        mkdir $DIR/domains/$domain/test
+    if [ ! -d $domainpath/test ]; then
+        mkdir $domainpath/test
     fi
 done
 
