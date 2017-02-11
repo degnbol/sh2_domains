@@ -66,7 +66,7 @@ if [ ! -d $DIR/domains ]; then
   mkdir $DIR/domains
 fi
 
-for domain in `cat domain_file`; do
+for domain in `cat $domain_file`; do
     if [ ! -d $DIR/domains/$domain ]; then
         mkdir $DIR/domains/$domain
     fi
