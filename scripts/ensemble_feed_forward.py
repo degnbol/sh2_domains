@@ -217,7 +217,10 @@ for domain in domains:
     pcc, pval = pearsonr(pred.flatten(), y.flatten())
     # calculate AUC:
     y_binary = y >= 0.5
-    auc = roc_auc_score(y_binary.flatten(), pred.flatten())
+    if all(y_binary) or not any(y_binary):
+        auc = "nan"
+    else:
+        auc = roc_auc_score(y_binary, pred.flatten())
 
     outfile.write("# PCC: " + str(pcc) + " p-value: " + str(pval) + " AUC: " + str(auc) + "\n")
     outfile.close()
