@@ -92,11 +92,10 @@ CVfolds="0 1 2 3 4"
 count=0
 
 while read l; do
+    echo "$l"
     # get parameter values
     line=(${l//$'\t'/:})
     IFS=':' read -a h_params <<< "$line"
-
-    echo "$line"
 
     arch="${h_params[0]}"
     update="${h_params[1]}"
