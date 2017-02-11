@@ -216,7 +216,7 @@ for domain in domains:
     # calculate PCC:
     pcc, pval = pearsonr(pred.flatten(), y.flatten())
     # calculate AUC:
-    y_binary = np.where(y >= 0.5, 1, 0)
+    y_binary = y >= 0.5
     auc = roc_auc_score(y_binary.flatten(), pred.flatten())
 
     outfile.write("# PCC: " + str(pcc) + " p-value: " + str(pval) + " AUC: " + str(auc) + "\n")
