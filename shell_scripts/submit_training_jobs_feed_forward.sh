@@ -96,6 +96,8 @@ while read l; do
     line=(${l//$'\t'/:})
     IFS=':' read -a h_params <<< "$line"
 
+    echo "$line"
+
     arch="${h_params[0]}"
     update="${h_params[1]}"
     activation="${h_params[2]}"
@@ -118,6 +120,8 @@ while read l; do
             for v in $CVfolds
             do
                 if [ "$t" != "$v" ];then
+
+                    echo "t.$t.v.$v"
 
                     # set seed:
                     let seed=seed+1

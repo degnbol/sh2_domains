@@ -91,6 +91,8 @@ while read l; do
     line=(${l//$'\t'/:})
     IFS=':' read -a h_params <<< "$line"
 
+    echo "$line"
+
     arch="${h_params[0]}"
     data_enc="${h_params[4]}"
 
@@ -103,6 +105,8 @@ while read l; do
 
         for t in $CVfolds
         do
+
+            echo "t.$t"
 
             # get data:
             # here the t stands for test
