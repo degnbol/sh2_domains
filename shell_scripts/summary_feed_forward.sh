@@ -68,10 +68,10 @@ while read l; do
     line=(${l//$'\t'/:})
     IFS=':' read -a h_params <<< "$line"
 
-    arch="${h_params[0]}"
-    data_enc="${h_params[4]}"
-    learning_rate="${h_params[6]}"
-    n_hid="${h_params[7]}"
+    arch="${h_params[1]}"
+    data_enc="${h_params[5]}"
+    learning_rate="${h_params[7]}"
+    n_hid="${h_params[8]}"
 
     if [ "$arch" != "architecture" ];then
 

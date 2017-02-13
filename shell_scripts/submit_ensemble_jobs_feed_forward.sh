@@ -92,11 +92,11 @@ while read l; do
     line=(${l//$'\t'/:})
     IFS=':' read -a h_params <<< "$line"
 
-    arch="${h_params[0]}"
-    data_enc="${h_params[4]}"
+    nested="${h_params[0]}"
+    arch="${h_params[1]}"
+    data_enc="${h_params[5]}"
 
-
-    if [ "$arch" != "architecture" ];then
+    if [ "$arch" != "architecture" ]; then
         let count=count+1
 
         # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.
@@ -125,12 +125,16 @@ while read l; do
                     -ensemblelist"
 
             # add all models for the ensemble one by one to the nargs argument
-            for v in $CVfolds
-            do
-                if [ "$t" != "$v" ];then
-                    cmd="$cmd training/params/params.t.$t.v.$v.$arch.$count.npz"
-                fi
-            done
+            if [ "$nested" == "no" ]; then
+                cmd="$cmd training/params/params.t.$t.$arch.$count.npz"
+            elif [ "$nested" == "yes" ]; then
+                for v in $CVfolds
+                do
+                    if [ "$t" != "$v" ]; then
+                        cmd="$cmd training/params/params.t.$t.v.$v.$arch.$count.npz"
+                    fi
+                done
+            fi
 
             rm -f $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
             echo "#!/bin/bash" >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh

@@ -289,21 +289,19 @@ for domain in domains:
     else:
         # remove peptides with length longer than max peptide length:
         idx = [i for i, x in enumerate(X_train) if len(x) > MAX_PEP_SEQ_LEN]
-
         X_train = [i for j, i in enumerate(X_train) if j not in idx]
         y_train = [i for j, i in enumerate(y_train) if j not in idx]
 
-        idx=[i for i, x in enumerate(X_val) if len(x) > MAX_PEP_SEQ_LEN]
-
+        idx = [i for i, x in enumerate(X_val) if len(x) > MAX_PEP_SEQ_LEN]
         X_val = [i for j, i in enumerate(X_val) if j not in idx]
         y_val = [i for j, i in enumerate(y_val) if j not in idx]
 
     # save sequences as np.ndarray instead of list of np.ndarrays:
     X_train = data_io_func.pad_seqs(X_train, MAX_PEP_SEQ_LEN)
-    X_val = data_io_func.pad_seqs(X_val, MAX_PEP_SEQ_LEN)
     N_FEATURES = X_train.shape[2]
     SEQ_LEN = X_train.shape[1]
     y_train = data_io_func.pad_seqs(y_train, T_LEN)
+    X_val = data_io_func.pad_seqs(X_val, MAX_PEP_SEQ_LEN)
     y_val = data_io_func.pad_seqs(y_val, T_LEN)
 
     printing.write(str(X_train.shape) + '\n')
@@ -439,7 +437,6 @@ for domain in domains:
         printing.write("Epoch " + str(e) + "\ttraining error: " + str(round(train_err/train_batches, 4)) +
                        "\tvalidation error: " + str(round(val_err/val_batches, 4)) + "\ttime: " +
                        str(round(time.time() - e_start_time, 3)) + " s\n")
-
 
     # print best performance:
     if ~NO_EARLY_STOP:
