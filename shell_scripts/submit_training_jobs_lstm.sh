@@ -1,54 +1,47 @@
 #!/bin/bash
 
-# the same as feed forward except it requires a file in the DATA folder named "sh2_sequences" having the used sh2
-# domains and their sequences
-
 ###################################################################################
 # GET ARGUMENTS
 ###################################################################################
 
 echo "Args: " $1
-
 if [ -z "$1" ]; then
-    echo "Path to working directory missing!"
-    exit
+   echo "Path to working directory missing!"
+   exit
 else
     DIR=$1
 fi
 
 echo "Args: " $2
-
 if [ -z "$2" ]; then
-    echo "Path to data directory missing!"
-    exit
+   echo "Path to data directory missing!"
+   exit
 else
     DATA=$2
 fi
 
+# it is assumed that this file has all domains.
+# It is not (yet) implemented that you can use a subset of the available domains.
 echo "Args: " $3
-
 if [ -z "$3" ]; then
-    echo "Path to sh2 sequences file missing!"
-    exit
+   echo "Path to file with domain names missing!"
+   exit
 else
-    sh2_seq=$3
+    domain_file=$3
 fi
 
 echo "Args: " $4
-
 if [ -z "$4" ]; then
-    echo "Path to python script missing!"
-    exit
+   echo "Path to python script missing!"
+   exit
 else
     script=$4
 fi
 
-
 echo "Args: " $5
-
 if [ -z "$5" ]; then
-    echo "Hyper parameter file missing!"
-    exit
+   echo "Hyper parameter file missing!"
+   exit
 else
     hp_file=$5
 fi
@@ -57,18 +50,6 @@ fi
 #   MAKE FOLDERS
 ################################################################################
 
-if [ ! -d $DIR/results ]; then
-  mkdir $DIR/results
-fi
-if [ ! -d $DIR/results/training ]; then
-  mkdir $DIR/results/training
-fi
-if [ ! -d $DIR/results/training/pred ]; then
-  mkdir $DIR/results/training/pred
-fi
-if [ ! -d $DIR/results/training/params ]; then
-  mkdir $DIR/results/training/params
-fi
 if [ ! -d $DIR/logs ]; then
   mkdir $DIR/logs
 fi
@@ -81,6 +62,24 @@ fi
 if [ ! -d $DIR/logs/out ]; then
   mkdir $DIR/logs/out
 fi
+if [ ! -d $DIR/domains ]; then
+  mkdir $DIR/domains
+fi
+
+cat $domain_file | while read domain sequence; do
+    if [ ! -d $DIR/domains/$domain ]; then
+        mkdir $DIR/domains/$domain
+    fi
+    if [ ! -d $DIR/domains/$domain/training ]; then
+        mkdir $DIR/domains/$domain/training
+    fi
+    if [ ! -d $DIR/domains/$domain/training/params ]; then
+        mkdir $DIR/domains/$domain/training/params
+    fi
+    if [ ! -d $DIR/domains/$domain/training/pred ]; then
+        mkdir $DIR/domains/$domain/training/pred
+    fi
+done
 
 ################################################################################
 #   TRAIN CNNs
@@ -89,62 +88,112 @@ fi
 seed=0
 CVfolds="0 1 2 3 4"
 
+# count is changing to allow for multiple setting in the same hyper param file on separate lines
 count=0
 
 while read l; do
-
-    echo "reading a line in the hyper param file"
-
+    echo "$l"
     # get parameter values
     line=(${l//$'\t'/:})
     IFS=':' read -a h_params <<< "$line"
 
-    arch="${h_params[0]}"
-    update="${h_params[1]}"
-    activation="${h_params[2]}"
-    winit="${h_params[3]}"
-    data_enc="${h_params[4]}"
-    dropout="${h_params[5]}"
-    learning_rate="${h_params[6]}"
-    n_hid="${h_params[7]}"
-    n_lstm="${h_params[8]}"
-    epochs="${h_params[9]}"
-    batch_size="${h_params[10]}"
-    n_aa="${h_params[11]}"
+    nested="${h_params[0]}"
+    arch="${h_params[1]}"
+    update="${h_params[2]}"
+    activation="${h_params[3]}"
+    winit="${h_params[4]}"
+    data_enc="${h_params[5]}"
+    dropout="${h_params[6]}"
+    learning_rate="${h_params[7]}"
+    n_hid="${h_params[8]}"
+    n_lstm="${h_params[9]}"
+    epochs="${h_params[10]}"
+    batch_size="${h_params[11]}"
+    n_aa="${h_params[12]}"
 
-    if [ "${h_params[0]}" != "architecture" ];then
+    if [ "$arch" != "architecture" ];then
         let count=count+1
 
-        echo "hyper params are set."
+        if [ "$nested" == "no" ]; then
 
-        # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.
-        # they don't iterate over the same number. This means that 20 models are made in total.
+            # t is iterating over all five testing/evaluation partitions.
 
-        for t in $CVfolds
-        do
-            for v in $CVfolds
+            for t in $CVfolds
             do
-                if [ "$v" != "$t" ];then
+                echo "t.$t"
 
-                    # set seed:
-                    let seed=seed+1
+                # set seed:
+                let seed=seed+1
 
-                    # check if training was already finished:
-                    if [ -s $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt ];then
-                        check=`tail -1 $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt`
-                    else
-                        check="0"
-                    fi
+                # get data:
+                # a little confusing, tdata is training data so that t does not stand for testing.
+                tdata="$DATA/t.$t"
+                vdata="$DATA/c00$t"
 
-                    if [ "$check" != "# Done!" ];then
+                # ,config.cxx=/usr/bin/g++
+                cmd="OMP_NUM_THREADS=1 \
+                        THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
+                        /home/projects/vaccine/people/vaju/anaconda/bin/python \
+                        $script \
+                        -training_data $tdata \
+                        -validation_data $vdata \
+                        -sh2_seq $domain_file \
+                        -encoding $data_enc \
+                        -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
+                        -max_pep_seq_length -1 \
+                        -epochs $epochs \
+                        -work_dir $DIR/domains \
+                        -model_out training/params/params.t.$t.$arch.$count.npz \
+                        -print_out training/pred/pred.t.$t.$arch.$count.txt \
+                        -architecture $arch \
+                        -update $update \
+                        -activation $activation \
+                        -w_init $winit \
+                        -dropout $dropout \
+                        -learning_rate $learning_rate \
+                        -n_hid $n_hid \
+                        -n_lstm $n_lstm \
+                        -batch_size $batch_size \
+                        -seed $seed \
+                        -n_aa $n_aa \
+                        -no_early_stop "
 
-                        rm -f $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt
-                        rm -f $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz
+                rm -f $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                echo $cmd >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                echo "sleep 60" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                echo "exit 0" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+
+                rm -f $DIR/logs/error/err.t.$t.$arch.$count.txt
+                rm -f $DIR/logs/out/out.t.$t.$arch.$count.txt
+                qsub -W group_list=vaccine -A vaccine -N t.$t.$arch.$count.log -e $DIR/logs/error/err.t.$t.$arch.$count.txt -o $DIR/logs/out/out.t.$t.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+
+                # wait before submitting next job to give it time to compile:
+                sleep 3
+
+            done
+
+        elif [ "$nested" == "yes" ]; then
+
+            # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.
+            # they don't iterate over the same number. This means that 20 models are made in total.
+
+            for t in $CVfolds
+            do
+                for v in $CVfolds
+                do
+                    if [ "$t" != "$v" ];then
+
+                        echo "t.$t.v.$v"
+
+                        # set seed:
+                        let seed=seed+1
 
                         # get data:
                         # a little confusing, tdata is training data so that t does not stand for testing.
                         tdata="$DATA/t.$t.v.$v"
                         vdata="$DATA/c00$v"
+
 
                         # ,config.cxx=/usr/bin/g++
                         cmd="OMP_NUM_THREADS=1 \
@@ -153,25 +202,25 @@ while read l; do
                                 $script \
                                 -training_data $tdata \
                                 -validation_data $vdata \
-                                -sh2_seq $sh2_seq \
+                                -sh2_seq $domain_file \
                                 -encoding $data_enc \
                                 -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                                 -max_pep_seq_length -1 \
                                 -epochs $epochs \
-                                -model_out $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz \
+                                -work_dir $DIR/domains \
+                                -model_out training/params/params.t.$t.v.$v.$arch.$count.npz \
+                                -print_out training/pred/pred.t.$t.v.$v.$arch.$count.txt \
                                 -architecture $arch \
                                 -update $update \
                                 -activation $activation \
                                 -w_init $winit \
                                 -dropout $dropout \
                                 -learning_rate $learning_rate \
-                                -n_lstm $n_lstm \
                                 -n_hid $n_hid \
+                                -n_lstm $n_lstm \
                                 -batch_size $batch_size \
                                 -seed $seed \
-                                -n_aa $n_aa \
-                                >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
-
+                                -n_aa $n_aa "
 
                         rm -f $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
                         echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
@@ -181,13 +230,14 @@ while read l; do
 
                         rm -f $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt
                         rm -f $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt
-                        qsub -W group_list=vaccine -A vaccine -N t.$t.v.$v.$arch.$count.log -e $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt -o $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=100gb,walltime=7:00:00:00 $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                        qsub -W group_list=vaccine -A vaccine -N t.$t.v.$v.$arch.$count.log -e $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt -o $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
 
                         # wait before submitting next job to give it time to compile:
                         sleep 3
                     fi
-                fi
+                done
             done
-        done
+
+        fi
     fi
 done < $DIR/$hp_file

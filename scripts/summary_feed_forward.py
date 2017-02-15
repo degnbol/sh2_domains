@@ -120,6 +120,11 @@ with open(outfile, 'w') as out:
 
     for domain in domains:
 
+        # check if we are using this domain
+        if not os.path.isdir(work_dir + '/' + domain):
+            print("# directory does not exist for domain " + domain + ", it is skipped.")
+            continue
+
         filepath = work_dir + '/' + domain + '/' + prediction_file
         print("# Filepath is " + filepath)
         # check if file is present

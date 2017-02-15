@@ -98,7 +98,12 @@ print("# Loading data...")
 domains = data_io_func.get_sh2s(testfile)
 # train for each domain
 for domain in domains:
-    print("# Training on domain " + domain)
+    # check if we are using this domain
+    if not os.path.isdir(work_dir + '/' + domain):
+        print("# directory does not exist for domain " + domain + ", it is skipped.")
+        continue
+
+    print("# Predicting on domain " + domain)
     # find full paths for model files for ensemble
     ensemble = []
     for ensemblename in ensemblelist:
@@ -224,3 +229,5 @@ for domain in domains:
 
     outfile.write("# PCC: " + str(pcc) + " p-value: " + str(pval) + " AUC: " + str(auc) + "\n")
     outfile.close()
+
+print("# Done!\n")

@@ -239,6 +239,11 @@ domains = data_io_func.get_sh2s(trainfile)
 # train for each domain
 for domain in domains:
     print("# Training on domain " + domain)
+    # check if we are training on this domain
+    if not os.path.isdir(work_dir + '/' + domain):
+        print("# directory does not exist for domain " + domain + ", it is skipped.")
+        continue
+
     # find full paths for modelfile and printfile
     modelpath = work_dir + '/' + domain + '/' + modelfile
     printpath = work_dir + '/' + domain + '/' + printfile
@@ -397,7 +402,7 @@ for domain in domains:
 
     printing.write("# Start training loop...\n")
 
-    if ~NO_EARLY_STOP:
+    if not NO_EARLY_STOP:
         b_epoch = 0
         b_train_err = 99
         b_val_err = 99
@@ -439,10 +444,12 @@ for domain in domains:
                        str(round(time.time() - e_start_time, 3)) + " s\n")
 
     # print best performance:
-    if ~NO_EARLY_STOP:
+    if not NO_EARLY_STOP:
         printing.write("# Best epoch: " + str(b_epoch) + "\ttrain error: " + str(round(b_train_err, 4)) +
                        "\tvalidation error: " + str(round(b_val_err, 4)) + '\n')
     # report total time used for training:
     printing.write("# Time for training: " + str(round((time.time()-start_time)/60, 3)) + " min\n")
     printing.write("# Done!\n")
     printing.close()
+
+print("# Done!\n")

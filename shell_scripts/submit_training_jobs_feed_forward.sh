@@ -22,6 +22,7 @@ fi
 
 # it is assumed that this file has all domains.
 # It is not (yet) implemented that you can use a subset of the available domains.
+# it is assumed that this file is sh2_domain then a space or tab character for instance then an AA sequence
 echo "Args: " $3
 if [ -z "$3" ]; then
    echo "Path to file with domain names missing!"
@@ -66,7 +67,7 @@ if [ ! -d $DIR/domains ]; then
   mkdir $DIR/domains
 fi
 
-for domain in `cat $domain_file`; do
+cat $domain_file | while read domain sequence; do
     if [ ! -d $DIR/domains/$domain ]; then
         mkdir $DIR/domains/$domain
     fi
