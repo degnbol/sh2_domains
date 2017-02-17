@@ -100,9 +100,9 @@ while read l; do
     dropout="${h_params[6]}"
     learning_rate="${h_params[7]}"
     n_hid="${h_params[8]}"
-    n_lstm="${h_params[9]}"
-    epochs="${h_params[10]}"
-    batch_size="${h_params[11]}"
+    epochs="${h_params[9]}"
+    batch_size="${h_params[10]}"
+    n_lstm="${h_params[11]}"
     n_aa="${h_params[12]}"
 
     if [ "$arch" != "architecture" ];then
