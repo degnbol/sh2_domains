@@ -65,21 +65,15 @@ fi
 if [ ! -d $DIR/domains ]; then
   mkdir $DIR/domains
 fi
-
-cat $domain_file | while read domain sequence; do
-    if [ ! -d $DIR/domains/$domain ]; then
-        mkdir $DIR/domains/$domain
-    fi
-    if [ ! -d $DIR/domains/$domain/training ]; then
-        mkdir $DIR/domains/$domain/training
-    fi
-    if [ ! -d $DIR/domains/$domain/training/params ]; then
-        mkdir $DIR/domains/$domain/training/params
-    fi
-    if [ ! -d $DIR/domains/$domain/training/pred ]; then
-        mkdir $DIR/domains/$domain/training/pred
-    fi
-done
+if [ ! -d $DIR/training ]; then
+    mkdir $DIR/training
+fi
+if [ ! -d $DIR/training/params ]; then
+    mkdir $DIR/training/params
+fi
+if [ ! -d $DIR/training/pred ]; then
+    mkdir $DIR/training/pred
+fi
 
 ################################################################################
 #   TRAIN CNNs
@@ -125,51 +119,65 @@ while read l; do
                 # set seed:
                 let seed=seed+1
 
-                # get data:
-                # a little confusing, tdata is training data so that t does not stand for testing.
-                tdata="$DATA/t.$t"
-                vdata="$DATA/c00$t"
+                # check if training was already finished:
+                if [ -s $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt ]; then
+                    check=`tail -1 $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt`
+                else
+                    check="0"
+                fi
 
-                # ,config.cxx=/usr/bin/g++
-                cmd="OMP_NUM_THREADS=1 \
-                        THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
-                        /home/projects/vaccine/people/vaju/anaconda/bin/python \
-                        $script \
-                        -training_data $tdata \
-                        -validation_data $vdata \
-                        -sh2_seq $domain_file \
-                        -encoding $data_enc \
-                        -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
-                        -max_pep_seq_length -1 \
-                        -epochs $epochs \
-                        -work_dir $DIR/domains \
-                        -model_out training/params/params.t.$t.$arch.$count.npz \
-                        -print_out training/pred/pred.t.$t.$arch.$count.txt \
-                        -architecture $arch \
-                        -update $update \
-                        -activation $activation \
-                        -w_init $winit \
-                        -dropout $dropout \
-                        -learning_rate $learning_rate \
-                        -n_hid $n_hid \
-                        -n_lstm $n_lstm \
-                        -batch_size $batch_size \
-                        -seed $seed \
-                        -n_aa $n_aa \
-                        -no_early_stop "
+                if [ "$check" != "# Done!" ]; then
 
-                rm -f $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
-                echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
-                echo $cmd >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
-                echo "sleep 60" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
-                echo "exit 0" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                    rm -f $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt
+                    rm -f $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz
 
-                rm -f $DIR/logs/error/err.t.$t.$arch.$count.txt
-                rm -f $DIR/logs/out/out.t.$t.$arch.$count.txt
-                qsub -W group_list=vaccine -A vaccine -N t.$t.$arch.$count.log -e $DIR/logs/error/err.t.$t.$arch.$count.txt -o $DIR/logs/out/out.t.$t.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                    # get data:
+                    # a little confusing, tdata is training data so that t does not stand for testing.
+                    tdata="$DATA/t.$t"
+                    vdata="$DATA/c00$t"
 
-                # wait before submitting next job to give it time to compile:
-                sleep 3
+                    # ,config.cxx=/usr/bin/g++
+                    cmd="OMP_NUM_THREADS=1 \
+                            THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
+                            /home/projects/vaccine/people/vaju/anaconda/bin/python \
+                            $script \
+                            -training_data $tdata \
+                            -validation_data $vdata \
+                            -domain_file $domain_file \
+                            -encoding $data_enc \
+                            -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
+                            -max_pep_seq_length -1 \
+                            -epochs $epochs \
+                            -model_out $DIR/training/params/params.t.$t.$arch.$count.npz \
+                            -print_out $DIR/training/pred/pred.t.$t.$arch.$count.txt \
+                            -architecture $arch \
+                            -update $update \
+                            -activation $activation \
+                            -w_init $winit \
+                            -dropout $dropout \
+                            -learning_rate $learning_rate \
+                            -n_hid $n_hid \
+                            -n_lstm $n_lstm \
+                            -batch_size $batch_size \
+                            -seed $seed \
+                            -n_aa $n_aa \
+                            -no_early_stop \
+                            >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
+
+                    rm -f $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                    echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                    echo $cmd >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                    echo "sleep 60" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+                    echo "exit 0" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+
+                    rm -f $DIR/logs/error/err.t.$t.$arch.$count.txt
+                    rm -f $DIR/logs/out/out.t.$t.$arch.$count.txt
+                    qsub -W group_list=vaccine -A vaccine -N t.$t.$arch.$count.log -e $DIR/logs/error/err.t.$t.$arch.$count.txt -o $DIR/logs/out/out.t.$t.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
+
+                    # wait before submitting next job to give it time to compile:
+                    sleep 3
+
+                fi
 
             done
 
@@ -182,58 +190,71 @@ while read l; do
             do
                 for v in $CVfolds
                 do
-                    if [ "$t" != "$v" ];then
+                    if [ "$t" != "$v" ]; then
 
                         echo "t.$t.v.$v"
 
                         # set seed:
                         let seed=seed+1
 
-                        # get data:
-                        # a little confusing, tdata is training data so that t does not stand for testing.
-                        tdata="$DATA/t.$t.v.$v"
-                        vdata="$DATA/c00$v"
+                        # check if training was already finished:
+                        if [ -s $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt ]; then
+                            check=`tail -1 $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt`
+                        else
+                            check="0"
+                        fi
+
+                        if [ "$check" != "# Done!" ];then
+
+                            rm -f $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt
+                            rm -f $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz
+
+                            # get data:
+                            # a little confusing, tdata is training data so that t does not stand for testing.
+                            tdata="$DATA/t.$t.v.$v"
+                            vdata="$DATA/c00$v"
 
 
-                        # ,config.cxx=/usr/bin/g++
-                        cmd="OMP_NUM_THREADS=1 \
-                                THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
-                                /home/projects/vaccine/people/vaju/anaconda/bin/python \
-                                $script \
-                                -training_data $tdata \
-                                -validation_data $vdata \
-                                -sh2_seq $domain_file \
-                                -encoding $data_enc \
-                                -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
-                                -max_pep_seq_length -1 \
-                                -epochs $epochs \
-                                -work_dir $DIR/domains \
-                                -model_out training/params/params.t.$t.v.$v.$arch.$count.npz \
-                                -print_out training/pred/pred.t.$t.v.$v.$arch.$count.txt \
-                                -architecture $arch \
-                                -update $update \
-                                -activation $activation \
-                                -w_init $winit \
-                                -dropout $dropout \
-                                -learning_rate $learning_rate \
-                                -n_hid $n_hid \
-                                -n_lstm $n_lstm \
-                                -batch_size $batch_size \
-                                -seed $seed \
-                                -n_aa $n_aa "
+                            # ,config.cxx=/usr/bin/g++
+                            cmd="OMP_NUM_THREADS=1 \
+                                    THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
+                                    /home/projects/vaccine/people/vaju/anaconda/bin/python \
+                                    $script \
+                                    -training_data $tdata \
+                                    -validation_data $vdata \
+                                    -sh2_seq $domain_file \
+                                    -encoding $data_enc \
+                                    -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
+                                    -max_pep_seq_length -1 \
+                                    -epochs $epochs \
+                                    -model_out $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz \
+                                    -print_out $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt \
+                                    -architecture $arch \
+                                    -update $update \
+                                    -activation $activation \
+                                    -w_init $winit \
+                                    -dropout $dropout \
+                                    -learning_rate $learning_rate \
+                                    -n_hid $n_hid \
+                                    -n_lstm $n_lstm \
+                                    -batch_size $batch_size \
+                                    -seed $seed \
+                                    -n_aa $n_aa \
+                                    >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
 
-                        rm -f $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
-                        echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
-                        echo $cmd >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
-                        echo "sleep 60" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
-                        echo "exit 0" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                            rm -f $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                            echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                            echo $cmd >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                            echo "sleep 60" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                            echo "exit 0" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
 
-                        rm -f $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt
-                        rm -f $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt
-                        qsub -W group_list=vaccine -A vaccine -N t.$t.v.$v.$arch.$count.log -e $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt -o $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                            rm -f $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt
+                            rm -f $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt
+                            qsub -W group_list=vaccine -A vaccine -N t.$t.v.$v.$arch.$count.log -e $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt -o $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
 
-                        # wait before submitting next job to give it time to compile:
-                        sleep 3
+                            # wait before submitting next job to give it time to compile:
+                            sleep 3
+                        fi
                     fi
                 done
             done

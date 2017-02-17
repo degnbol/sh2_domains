@@ -275,12 +275,12 @@ for domain in domains:
 
     # encode data (list of numpy nd-arrays):
     if ENCODING == "sparse":
-        X_train, y_train = data_io_func.enc_sparse_pep(trainfile, domain)
-        X_val, y_val = data_io_func.enc_sparse_pep(valfile, domain)
+        X_train, y_train = data_io_func.enc_sparse_pep_sh2(trainfile, domain)
+        X_val, y_val = data_io_func.enc_sparse_pep_sh2(valfile, domain)
     elif ENCODING == "blosum":
         blosum = data_io_func.read_blosum_MN(blosumfile)
-        X_train, y_train = data_io_func.enc_blosum_pep(trainfile, domain, blosum)
-        X_val, y_val = data_io_func.enc_blosum_pep(valfile, domain, blosum)
+        X_train, y_train = data_io_func.enc_blosum_pep_sh2(trainfile, domain, blosum)
+        X_val, y_val = data_io_func.enc_blosum_pep_sh2(valfile, domain, blosum)
     else:
         sys.stderr.write("Encoding has to be either sparse or blosum.\n")
         sys.exit(2)

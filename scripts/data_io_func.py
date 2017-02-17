@@ -25,7 +25,7 @@ theano.config.floatX = 'float32'
 
 def get_sh2s(filename):
     '''
-    return a list of the SH2 domains in for the peptides in the file
+    return a list of the SH2 domains found in a file with peptide AA sequences
 
     parameters:
         - filename : file with AA seq of peptide, target and name of SH2 domain
@@ -51,16 +51,48 @@ def get_sh2s(filename):
     return sh2s
 
 
-def enc_sparse_pep(filename, sh2):
+def read_sh2_seq(filename):
+    '''
+    read in SH2 sequences
+
+    parameters:
+        - filename : file containing SH2 sequences
+
+    returns:
+        - sh2 : dictionnary sh2 -> AA sequence (as string)
+    '''
+    # read SH2 sequence:
+    file = open(filename, 'r')
+    content = file.read().splitlines()
+
+    # make dictionary
+    sh2 = {}
+
+    for line in content:
+        l = line.split()
+        sh2[l[0]] = l[1]
+
+    file.close()
+
+    return sh2
+
+
+def enc_sparse_pep_sh2(filename, sh2_dict):
     '''
     sparse encoding of peptide, save target values
 
     parameters:
         - filename : file with AA seq of peptide, target and name of SH2 domain
+        - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for
     returns:
         - peptides : list of np.ndarrays containing encoded peptide sequences
         - targets : list of np.ndarrays containing targets (log transformed IC 50 values)
     '''
+
+    # create a boolean to tell whether we are encoding SH2 domain sequences or simply using a single domain name to
+    # check if we should include the peptide or not
+    is_dict = isinstance(sh2_dict, dict)
+
     # define sparse AA alphabet:
     alphabet = ["A","R","N","D","C","Q","E","G","H","I","L","K","M","F","P","S","T","W","Y","V"]
     sparse = {}
@@ -73,15 +105,22 @@ def enc_sparse_pep(filename, sh2):
 
     # read and encode data:
     peptides = []
+    sh2s = []
     targets = []
 
     infile = open(filename, "r")
     for l in infile:
         l = filter(None, l.strip().split())
+        domain = l[2]
 
-        # only add peptide and target values for the rows for this specific SH2 domain
-        if l[2] != sh2:
-            continue
+        if is_dict:
+            # only add peptide and target values for SH2 domains specified which are found in the dictionary
+            if domain not in sh2_dict:
+                continue
+        else:
+            # only add peptide and target values for the rows for this specific SH2 domain
+            if domain != sh2_dict:
+                continue
 
         # encode peptide sequence:
         pepseq = l[0]
@@ -96,6 +135,20 @@ def enc_sparse_pep(filename, sh2):
                 sys.exit(2)
         peptides.append(pep.astype(theano.config.floatX))
 
+        if is_dict:
+            # encode SH2 sequence:
+            sh2_sequence = sh2_dict[domain]
+            sh2 = np.zeros((len(sh2_sequence), 20))
+            count = 0
+            for aa in sh2_sequence:
+                if aa in sparse:
+                    sh2[count] = sparse[aa]
+                    count += 1
+                else:
+                    sys.stderr.write("Unknown amino acid in SH2: " + aa + ", encoding aborted!\n")
+                    sys.exit(2)
+            sh2s.append(sh2.astype(theano.config.floatX))
+
         try:
             # save target value:
             target = np.ones((1, 1)) * float(l[1])
@@ -108,33 +161,47 @@ def enc_sparse_pep(filename, sh2):
     infile.close()
 
     # return data:
-    return peptides, targets
+    if is_dict:
+        return peptides, sh2s, targets
+    else:
+        return peptides, targets
 
 
-def enc_blosum_pep(filename, sh2, blosum):
+def enc_blosum_pep_sh2(filename, sh2_dict, blosum):
     '''
     blosum encoding of peptide and SH2, save target values
 
     parameters:
         - filename : file with AA seq of peptide, target and name of SH2 domains
-        - sh2 : name of the current SH2 domain to look for in the file
+        - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for
         - blosum : dictionnary: key= AA, value= blosum encoding
     returns:
         - peptides : list of np.ndarrays containing encoded peptide sequences
         - targets : list of np.ndarrays containing targets (log transformed IC 50 values)
     '''
 
+    # create a boolean to tell whether we are encoding SH2 domain sequences or simply using a single domain name to
+    # check if we should include the peptide or not
+    is_dict = isinstance(sh2_dict, dict)
+
     # read and encode data:
     peptides = []
+    sh2s = []
     targets = []
 
     infile = open(filename, "r")
     for l in infile:
         l = filter(None, l.strip().split())
+        domain = l[2]
 
-        # only add peptide and target values for the rows for this specific SH2 domain
-        if l[2] != sh2:
-            continue
+        if is_dict:
+            # only add peptide and target values for SH2 domains specified which are found in the dictionary
+            if domain not in sh2_dict:
+                continue
+        else:
+            # only add peptide and target values for the rows for this specific SH2 domain
+            if domain != sh2_dict:
+                continue
 
         # encode peptide sequence:
         pepseq = l[0]
@@ -149,6 +216,20 @@ def enc_blosum_pep(filename, sh2, blosum):
                 sys.exit(2)
         peptides.append(pep.astype(theano.config.floatX))
 
+        if is_dict:
+            # encode SH2 sequence:
+            sh2_sequence = sh2_dict[domain]
+            sh2 = np.zeros((len(sh2_sequence), len(blosum["A"])))
+            count = 0
+            for aa in sh2_sequence:
+                if aa in blosum:
+                    sh2[count] = blosum[aa]
+                    count += 1
+                else:
+                    sys.stderr.write("Unknown amino acid in SH2: " + aa + ", encoding aborted!\n")
+                    sys.exit(2)
+            sh2s.append(sh2.astype(theano.config.floatX))
+
         # save target values:
         try:
             # save target value:
@@ -162,7 +243,11 @@ def enc_blosum_pep(filename, sh2, blosum):
     infile.close()
 
     # return data:
-    return peptides, targets
+    if is_dict:
+        return peptides, sh2s, targets
+    else:
+        return peptides, targets
+
 
 
 def read_blosum_MN(filename):
@@ -265,3 +350,66 @@ def get_pep_aa_sh2(filename, sh2, MAX_PEP_SEQ_LEN):
     infile.close()
 
     return pep_aa
+
+
+def pad_pep_sh2_mask_multi(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa):
+    '''
+    Convert a list of matrices into np.ndarray
+
+    parameters:
+        - X_pep : list of np.ndarray
+            List of matrices containing encoded peptide sequences
+        - X_sh2 : list of np.ndarray
+            List of matrices containing encoded SH2 sequences
+        - max_pep_seq_len : int
+            Sequence length of peptides. Smaller sequences will be padded with 0s, longer will be truncated.
+        - max_sh2_seq_len : int
+            Sequence length of SH2. Smaller sequences will be padded with 0s, longer will be truncated.
+        -n_aa: number of AA to present in each time step.
+
+    returns:
+        - X_pad : np.ndarray
+            Tensor of time series matrix batches, shape=(n_seq, time_steps, n_features_new)
+        - X_mask : np.ndarray
+            Tensor denoting what to include, shape=(n_batches, batch_size, length, n_features)
+            separate encoding of peptide and MHC sequence + peptide length encoding
+    '''
+
+    assert(len(X_pep) == len(X_sh2))
+    n_seqs = len(X_pep)
+    n_features = X_pep[0].shape[1]
+    time_steps = int(math.ceil(max_sh2_seq_len / float(n_aa)) + math.ceil(max_pep_seq_len / float(n_aa)) + 1)
+    # the number of time steps for the encoded SH2 sequence
+    ts_sh2 = int(math.ceil(max_sh2_seq_len / float(n_aa)))
+    # ts_pep = int(math.ceil(max_pep_seq_len / float(n_aa)))
+
+    X_pad = np.zeros((n_seqs, time_steps, (2*n_aa*n_features)), dtype=theano.config.floatX)
+    X_mask = np.zeros((n_seqs, time_steps), dtype=np.bool)
+
+    for i in range(0, n_seqs):
+        # SH2 sequence:
+        c = 0
+        for j in range(0, ts_sh2):
+            if c < X_sh2[i].shape[0]:
+                tmp = X_sh2[i][c:min(c+n_aa, time_steps)].flatten()
+                X_pad[i, j, :len(tmp)] = tmp
+                X_mask[i, j] = 1
+
+            c += n_aa
+
+        # spacer between SH2 and peptide:
+        X_pad[i, ts_sh2, :(2*n_aa*n_features)] = 1
+        X_mask[i, ts_sh2] = 1
+
+        # peptide sequence:
+        c=0
+        for j in range((ts_sh2 + 1), time_steps):
+            if c < X_pep[i].shape[0]:
+                tmp = X_pep[i][c:min(c+n_aa, time_steps)].flatten()
+                X_pad[i, j, (n_aa*n_features):(n_aa*n_features+len(tmp))] = tmp
+                X_mask[i, j] = 1
+
+            c += n_aa
+
+    return X_pad, X_mask
+
