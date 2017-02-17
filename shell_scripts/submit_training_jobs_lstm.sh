@@ -203,9 +203,6 @@ while read l; do
 
                         if [ "$check" != "# Done!" ];then
 
-                            rm -f $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt
-                            rm -f $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz
-
                             # get data:
                             # a little confusing, tdata is training data so that t does not stand for testing.
                             tdata="$DATA/t.$t.v.$v"
