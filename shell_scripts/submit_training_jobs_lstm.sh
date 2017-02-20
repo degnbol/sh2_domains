@@ -222,7 +222,6 @@ while read l; do
                                     -max_pep_seq_length -1 \
                                     -epochs $epochs \
                                     -model_out $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz \
-                                    -print_out $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt \
                                     -architecture $arch \
                                     -update $update \
                                     -activation $activation \

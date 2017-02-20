@@ -57,7 +57,6 @@ parser.add_argument('-training_data', '--trainfile',  help="file with training d
 parser.add_argument('-validation_data', '--valfile',  help="file with validation data (for early stopping)")
 parser.add_argument('-domain_file', '--domain_file',  help="file with SH2 domain sequences")
 parser.add_argument('-model_out', '--modelfile',  help="file to store best model")
-parser.add_argument('-print_out', '--printfile',  help="file to print output to")
 parser.add_argument('-max_pep_seq_length', '--max_pep_seq_length',
                     help="maximal peptide sequence length, default = -1", default=-1)
 parser.add_argument('-encoding', '--encoding',  help="encoding, default = sparse", default="sparse")
