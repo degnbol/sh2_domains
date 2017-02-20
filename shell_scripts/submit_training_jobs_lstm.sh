@@ -216,7 +216,7 @@ while read l; do
                                     $script \
                                     -training_data $tdata \
                                     -validation_data $vdata \
-                                    -sh2_seq $domain_file \
+                                    -domain_file $domain_file \
                                     -encoding $data_enc \
                                     -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                                     -max_pep_seq_length -1 \
