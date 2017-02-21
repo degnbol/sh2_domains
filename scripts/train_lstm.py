@@ -38,14 +38,14 @@ theano.config.floatX = 'float32'
 # several changes in the main program, though, and is not demonstrated here.
 
 
-def iterate_minibatches(pep, targets, batchsize):
-    assert pep.shape[0] == targets.shape[0]
+def iterate_minibatches(pep, sh2, targets, batchsize):
+    assert pep.shape[0] == sh2.shape[0] == targets.shape[0]
     # shuffle:
     indices = np.arange(len(pep))
     np.random.shuffle(indices)
     for start_idx in range(0, len(pep) - batchsize + 1, batchsize):
         excerpt = indices[start_idx:start_idx + batchsize]
-        yield pep[excerpt], targets[excerpt]
+        yield pep[excerpt], sh2[excerpt], targets[excerpt]
 
 
 ################################################################################
