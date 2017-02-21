@@ -296,8 +296,7 @@ N_FEATURES = X_train.shape[2]
 y_train = data_io_func.pad_seqs(y_train, T_LEN)
 y_val = data_io_func.pad_seqs(y_val, T_LEN)
 
-print("# X_pep_train shape: " + str(X_pep_train.shape))
-print("# X_sh2_train shape: " + str(X_sh2_train.shape))
+print("# X_train shape: " + str(X_train.shape))
 print("# X_train_mask shape: " + str(X_train_mask.shape))
 print("# N_FEATURES: " + str(N_FEATURES))
 print("# y_train shape: " + str(y_train.shape))
