@@ -122,8 +122,10 @@ def build_lstm(n_features, n_lstm, activation, dropout, n_hid, w_init, n_pep_len
     print("# l_lstm dimensions: " + str(l_lstm.output_shape))
 
     if separate:
+        # the layer is reshaped to avoid flattening. It is required that n_lstm is divisible by 21
+        l_lstm_reshape = lasagne.layers.ReshapeLayer(l_lstm, ([0], -1, n_features))
         # combine peptide layer with sh2 layer
-        l_lstm = lasagne.layers.concat([l_lstm, l_in_pep], axis=1)
+        l_lstm = lasagne.layers.concat([l_lstm_reshape, l_in_pep], axis=1)
         print("# concatenated dimensions: " + str(l_lstm.output_shape))
 
     # batch normalization:
