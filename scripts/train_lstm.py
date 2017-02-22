@@ -316,8 +316,10 @@ if SEPARATE:
     # features of sh2 used in shaping LSTM layer. This is not 21 if n_aa is more than 1
     N_FEATURES = X_sh2_train.shape[2]
 else:
-    X_train, X_train_mask = data_io_func.pad_pep_sh2_mask_multi(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-    X_val, X_val_mask = data_io_func.pad_pep_sh2_mask_multi(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+    X_train, X_train_mask = \
+        data_io_func.pad_pep_sh2_mask_multi(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+    X_val, X_val_mask = \
+        data_io_func.pad_pep_sh2_mask_multi(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
     N_FEATURES = X_train.shape[2]
 
     print("# X_train shape: " + str(X_train.shape))

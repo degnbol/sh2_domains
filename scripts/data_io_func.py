@@ -398,11 +398,9 @@ def pad_pep_sh2_mask_multi(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa)
     n_seqs = len(X_pep)
     n_features = X_pep[0].shape[1]
     time_steps = int(math.ceil(max_sh2_seq_len / float(n_aa)) + math.ceil(max_pep_seq_len / float(n_aa)) + 1)
-    # the number of time steps for the encoded SH2 sequence
     ts_sh2 = int(math.ceil(max_sh2_seq_len / float(n_aa)))
     # ts_pep = int(math.ceil(max_pep_seq_len / float(n_aa)))
-
-    X_pad = np.zeros((n_seqs, time_steps, (2*n_aa*n_features)), dtype=theano.config.floatX)
+    X_pad = np.zeros((n_seqs, time_steps, (2 * n_aa * n_features)), dtype=theano.config.floatX)
     X_mask = np.zeros((n_seqs, time_steps), dtype=np.bool)
 
     for i in range(0, n_seqs):
@@ -421,7 +419,7 @@ def pad_pep_sh2_mask_multi(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa)
         X_mask[i, ts_sh2] = 1
 
         # peptide sequence:
-        c=0
+        c = 0
         for j in range((ts_sh2 + 1), time_steps):
             if c < X_pep[i].shape[0]:
                 tmp = X_pep[i][c:min(c+n_aa, time_steps)].flatten()
@@ -431,4 +429,62 @@ def pad_pep_sh2_mask_multi(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa)
             c += n_aa
 
     return X_pad, X_mask
+
+
+def pad_pep_sh2_mask(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa):
+    '''
+    Convert a list of matrices into np.ndarray
+
+    parameters:
+        - X_pep : list of np.ndarray
+            List of matrices containing encoded peptide sequences
+        - X_sh2 : list of np.ndarray
+            List of matrices containing encoded SH2 sequences
+        - max_pep_seq_len : int
+            Sequence length of peptides. Smaller sequences will be padded with 0s, longer will be truncated.
+        - max_sh2_seq_len : int
+            Sequence length of SH2. Smaller sequences will be padded with 0s, longer will be truncated.
+        -n_aa: number of AA to present in each time step.
+
+    returns:
+        - X_pep_pad : np.ndarray
+            Tensor of time series matrix batches
+        - X_sh2_pad : np.ndarray
+            Tensor of time series matrix batches
+        - X_mask : np.ndarray
+            Tensor denoting what to include
+    '''
+
+    assert(len(X_pep) == len(X_sh2))
+    n_seqs = len(X_pep)
+    n_features = X_pep[0].shape[1]
+    ts_pep = int(math.ceil(max_pep_seq_len / float(n_aa)))
+    ts_sh2 = int(math.ceil(max_sh2_seq_len / float(n_aa)))
+    X_pep_pad = np.zeros((n_seqs, ts_pep, (2 * n_aa * n_features)), dtype=theano.config.floatX)
+    X_sh2_pad = np.zeros((n_seqs, ts_sh2, (2 * n_aa * n_features)), dtype=theano.config.floatX)
+    X_mask = np.zeros((n_seqs, ts_sh2), dtype=np.bool)
+
+    for i in range(0, n_seqs):
+
+        # peptide sequence:
+        c = 0
+        for j in range(0, ts_pep):
+            if c < X_pep[i].shape[0]:
+                tmp = X_pep[i][c:min(c + n_aa, ts_pep)].flatten()
+                X_pep_pad[i, j, :len(tmp)] = tmp
+
+            c += n_aa
+
+        # SH2 sequence:
+        c = 0
+        for j in range(0, ts_sh2):
+            if c < X_sh2[i].shape[0]:
+                tmp = X_sh2[i][c:min(c + n_aa, ts_sh2)].flatten()
+                X_sh2_pad[i, j, :len(tmp)] = tmp
+                X_mask[i, j] = 1
+
+            c += n_aa
+
+    return X_pep_pad, X_sh2_pad, X_mask
+
 
