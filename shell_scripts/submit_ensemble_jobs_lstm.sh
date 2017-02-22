@@ -104,12 +104,12 @@ while read l; do
 
             # add all models for the ensemble one by one to the nargs argument
             if [ "$nested" == "no" ]; then
-                cmd="$cmd training/params/params.t.$t.$arch.$count.npz"
+                cmd="$cmd $DIR/training/params/params.t.$t.$arch.$count.npz"
             elif [ "$nested" == "yes" ]; then
                 for v in $CVfolds
                 do
                     if [ "$t" != "$v" ]; then
-                        cmd="$cmd training/params/params.t.$t.v.$v.$arch.$count.npz"
+                        cmd="$cmd $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz"
                     fi
                 done
             fi

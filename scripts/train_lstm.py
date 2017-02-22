@@ -251,7 +251,7 @@ if SEED != -1:
     lasagne.random.set_rng(np.random.RandomState(seed=SEED))
     np.random.seed(seed=SEED)  # for shuffling training examples
 
-print("# Loading data...\n")
+print("# Loading data...")
 
 sh2_seq = data_io_func.read_sh2_seq(domain_file)
 # encode data (list of numpy nd-arrays):

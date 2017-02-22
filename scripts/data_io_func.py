@@ -111,6 +111,7 @@ def enc_sparse_pep_sh2(filename, sh2_dict):
     infile = open(filename, "r")
     for l in infile:
         l = filter(None, l.strip().split())
+        pepseq = l[0]
         domain = l[2]
 
         if is_dict:
@@ -123,7 +124,6 @@ def enc_sparse_pep_sh2(filename, sh2_dict):
                 continue
 
         # encode peptide sequence:
-        pepseq = l[0]
         pep = np.zeros((len(pepseq), 20))
         count = 0
         for aa in pepseq:
@@ -192,6 +192,7 @@ def enc_blosum_pep_sh2(filename, sh2_dict, blosum):
     infile = open(filename, "r")
     for l in infile:
         l = filter(None, l.strip().split())
+        pepseq = l[0]
         domain = l[2]
 
         if is_dict:
@@ -204,7 +205,6 @@ def enc_blosum_pep_sh2(filename, sh2_dict, blosum):
                 continue
 
         # encode peptide sequence:
-        pepseq = l[0]
         pep = np.zeros((len(pepseq), len(blosum["A"])))
         count = 0
         for aa in pepseq:
@@ -293,7 +293,7 @@ def read_blosum_MN(filename):
                     #[i * 0.2 for i in tmp2] #scale (divide by 5)
                     blosum[aa] = tmp2
     blosumfile.close()
-    return(blosum)
+    return blosum
 
 
 # modified from nntools:--------------------------------------------------------
@@ -325,31 +325,50 @@ def pad_seqs(X, length):
     return X_pad
 
 
-def get_pep_aa_sh2(filename, sh2, MAX_PEP_SEQ_LEN):
+def get_pep_aa_sh2(filename, sh2_dict, MAX_PEP_SEQ_LEN):
     '''
     read AA seq of peptides and SH2 domain from text file
 
     parameters:
         - filename : file in which data is stored
+        - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for
     returns:
         - pep_aa : list of amino acid sequences of peptides (as string)
-        - sh2 : name of current SH2 domain
+        - sh2s : name of current SH2 domain
     '''
+
+    # create a boolean to tell whether we are encoding SH2 domain sequences or simply using a single domain name to
+    # check if we should include the peptide or not
+    is_dict = isinstance(sh2_dict, dict)
+
     pep_aa = []
+    sh2s = []
     infile = open(filename, "r")
 
     for l in infile:
         l = filter(None, l.strip().split())
+        peptide = l[0]
+        domain = l[2]
 
-        # only use peptide for the rows for this specific SH2 domain
-        if l[2] != sh2:
-            continue
+        if is_dict:
+            # only add peptide and target values for SH2 domains specified which are found in the dictionary
+            if domain not in sh2_dict:
+                continue
+        else:
+            # only add peptide and target values for the rows for this specific SH2 domain
+            if domain != sh2_dict:
+                continue
 
         if len(l[0]) <= MAX_PEP_SEQ_LEN:
-            pep_aa.append(l[0])
+            pep_aa.append(peptide)
+            sh2s.append(domain)
     infile.close()
 
-    return pep_aa
+    if is_dict:
+        return pep_aa, sh2s
+    else:
+        return pep_aa
+
 
 
 def pad_pep_sh2_mask_multi(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa):

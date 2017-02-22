@@ -129,7 +129,6 @@ for domain in domains:
     else:
         # remove peptides with length longer than max peptide length:
         idx = [i for i, x in enumerate(X_pep) if len(x) > MAX_PEP_SEQ_LEN]
-
         X_pep = [i for j, i in enumerate(X_pep) if j not in idx]
         y = [i for j, i in enumerate(y) if j not in idx]
 
@@ -144,7 +143,7 @@ for domain in domains:
     #   PREDICT SINGLE NETWORKS
     ################################################################################
 
-    # variable to store predcitons:
+    # variable to store predictions in:
     all_pred = np.zeros((len(ensemble), len(X_pep)))
 
     # go through each net and predict:
@@ -185,6 +184,7 @@ for domain in domains:
             # compile validation function:
             pred_fn = theano.function([in_pep.input_var], prediction, allow_input_downcast=True)
 
+        print("# Set weights")
         # SET WEIGHTS---------------------------------------------------------------
         # get current parameters:
         params = lasagne.layers.get_all_param_values(network)
@@ -196,6 +196,7 @@ for domain in domains:
         # set parameters in network:
         lasagne.layers.set_all_param_values(network, best_params)
 
+        print("# Run forward pass")
         # RUN FORWARD PASS----------------------------------------------------------
         # predict validation set:
         all_pred[count] = pred_fn(X).flatten()
@@ -230,4 +231,4 @@ for domain in domains:
     outfile.write("# PCC: " + str(pcc) + " p-value: " + str(pval) + " AUC: " + str(auc) + "\n")
     outfile.close()
 
-print("# Done!\n")
+print("# Done!")
