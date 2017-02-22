@@ -431,7 +431,7 @@ def pad_pep_sh2_mask_multi(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa)
     return X_pad, X_mask
 
 
-def pad_pep_sh2_mask(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa):
+def pad_pep_sh2_mask_multi_separate(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa):
     '''
     Convert a list of matrices into np.ndarray
 
@@ -458,22 +458,16 @@ def pad_pep_sh2_mask(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_len, n_aa):
     assert(len(X_pep) == len(X_sh2))
     n_seqs = len(X_pep)
     n_features = X_pep[0].shape[1]
-    ts_pep = int(math.ceil(max_pep_seq_len / float(n_aa)))
     ts_sh2 = int(math.ceil(max_sh2_seq_len / float(n_aa)))
-    X_pep_pad = np.zeros((n_seqs, ts_pep, (2 * n_aa * n_features)), dtype=theano.config.floatX)
-    X_sh2_pad = np.zeros((n_seqs, ts_sh2, (2 * n_aa * n_features)), dtype=theano.config.floatX)
+    X_pep_pad = np.zeros((n_seqs, max_pep_seq_len, n_features), dtype=theano.config.floatX)
+    X_sh2_pad = np.zeros((n_seqs, ts_sh2, n_aa * n_features), dtype=theano.config.floatX)
     X_mask = np.zeros((n_seqs, ts_sh2), dtype=np.bool)
 
     for i in range(0, n_seqs):
 
         # peptide sequence:
-        c = 0
-        for j in range(0, ts_pep):
-            if c < X_pep[i].shape[0]:
-                tmp = X_pep[i][c:min(c + n_aa, ts_pep)].flatten()
-                X_pep_pad[i, j, :len(tmp)] = tmp
-
-            c += n_aa
+        for j in range(0, max_pep_seq_len):
+            X_pep_pad[i, j, :] = X_pep[i][j].flatten()
 
         # SH2 sequence:
         c = 0

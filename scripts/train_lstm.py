@@ -309,9 +309,9 @@ else:
 # for LSTM we need pep + space + MHC and mask
 if SEPARATE:
     X_pep_train, X_sh2_train, X_train_mask = \
-        data_io_func.pad_pep_sh2_mask(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+        data_io_func.pad_pep_sh2_mask_multi_separate(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
     X_pep_val, X_sh2_val, X_val_mask = \
-        data_io_func.pad_pep_sh2_mask(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+        data_io_func.pad_pep_sh2_mask_multi_separate(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
     N_PEP_LEN = X_pep_train.shape[1]
     # features of sh2 used in shaping LSTM layer. This is not 21 if n_aa is more than 1
     N_FEATURES = X_sh2_train.shape[2]
