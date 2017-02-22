@@ -100,20 +100,32 @@ def build_feed_forward(n_features, seq_len, activation, dropout, n_hid, w_init):
 
 
 # define LSTM network:-----------------------------------------------------
-def build_lstm(n_features, n_lstm, activation, dropout, n_hid, w_init):
+def build_lstm(n_features, n_lstm, activation, dropout, n_hid, w_init, n_pep_len, separate):
 
     # set activation function:
     nonlin = set_activation(activation)
     # set weight initialization:
     winit = set_w_init(w_init)
     # input layer:
-    l_in = lasagne.layers.InputLayer((None, None, n_features))
+    if separate:
+        l_in_pep = lasagne.layers.InputLayer((None, n_pep_len, n_features))
+        l_in = lasagne.layers.InputLayer((None, None, n_features))
+    else:
+        l_in = lasagne.layers.InputLayer((None, n_pep_len, n_features))
     # mask layer:
     l_in_mask = lasagne.layers.InputLayer((None, None))
     # LSTM layer:
     l_lstm = lasagne.layers.LSTMLayer(l_in, num_units=n_lstm, peepholes=False, learn_init=True,
                                       nonlinearity=lasagne.nonlinearities.tanh, mask_input=l_in_mask,
                                       only_return_final=True)
+
+    print("# l_lstm dimensions: " + str(l_lstm.output_shape))
+
+    if separate:
+        # combine peptide layer with sh2 layer
+        l_lstm = lasagne.layers.concat([l_lstm, l_in_pep], axis=1)
+        print("# concatenated dimensions: " + str(l_lstm.output_shape))
+
     # batch normalization:
     l_lstm_bn = lasagne.layers.batch_norm(l_lstm)
     # hidden layer:
@@ -125,6 +137,11 @@ def build_lstm(n_features, n_lstm, activation, dropout, n_hid, w_init):
     # output layer:
     l_out = lasagne.layers.DenseLayer(l_dense_drop, num_units=1, nonlinearity=lasagne.nonlinearities.sigmoid, W=winit)
 
-    return l_out, l_in, l_in_mask
+    if separate:
+        return l_out, l_in_pep, l_in, l_in_mask
+    else:
+        return l_out, l_in, l_in_mask
+
+
 
 

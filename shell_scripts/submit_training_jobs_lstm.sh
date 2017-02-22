@@ -98,6 +98,7 @@ while read l; do
     batch_size="${h_params[10]}"
     n_lstm="${h_params[11]}"
     n_aa="${h_params[12]}"
+    separate="${h_params[13]}"
 
     if [ "$arch" != "architecture" ];then
         let count=count+1
@@ -114,16 +115,16 @@ while read l; do
                 let seed=seed+1
 
                 # check if training was already finished:
-                if [ -s $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt ]; then
-                    check=`tail -1 $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt`
+                if [ -s $DIR/training/pred/pred.t.$t.$arch.$count.txt ]; then
+                    check=`tail -1 $DIR/training/pred/pred.t.$t.$arch.$count.txt`
                 else
                     check="0"
                 fi
 
                 if [ "$check" != "# Done!" ]; then
 
-                    rm -f $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt
-                    rm -f $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz
+                    rm -f $DIR/training/pred/pred.t.$t.$arch.$count.txt
+                    rm -f $DIR/training/params/params.t.$t.$arch.$count.npz
 
                     # get data:
                     # a little confusing, tdata is training data so that t does not stand for testing.
@@ -155,8 +156,13 @@ while read l; do
                             -batch_size $batch_size \
                             -seed $seed \
                             -n_aa $n_aa \
-                            -no_early_stop \
-                            >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
+                            -no_early_stop"
+
+                    if [ "$separate" == "yes" ]; then
+                        cmd="$cmd -separate"
+                    fi
+
+                    cmd="$cmd >> $DIR/training/pred/pred.t.$t.$arch.$count.txt"
 
                     rm -f $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
                     echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
@@ -200,6 +206,9 @@ while read l; do
 
                         if [ "$check" != "# Done!" ];then
 
+                            rm -f $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt
+                            rm -f $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz
+
                             # get data:
                             # a little confusing, tdata is training data so that t does not stand for testing.
                             tdata="$DATA/t.$t.v.$v"
@@ -229,8 +238,13 @@ while read l; do
                                     -n_lstm $n_lstm \
                                     -batch_size $batch_size \
                                     -seed $seed \
-                                    -n_aa $n_aa \
-                                    >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
+                                    -n_aa $n_aa"
+
+                            if [ "$separate" == "yes" ]; then
+                                cmd="$cmd -separate"
+                            fi
+
+                            cmd="$cmd >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
 
                             rm -f $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
                             echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh

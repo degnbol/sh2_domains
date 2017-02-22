@@ -36,9 +36,7 @@ theano.config.floatX = 'float32'
 # own custom data iteration function. For small datasets, you can also copy
 # them to GPU at once for slightly improved performance. This would involve
 # several changes in the main program, though, and is not demonstrated here.
-
-
-def iterate_minibatches(pep, sh2, targets, batchsize):
+def iterate_minibatches_combine(pep, sh2, targets, batchsize):
     assert pep.shape[0] == sh2.shape[0] == targets.shape[0]
     # shuffle:
     indices = np.arange(len(pep))
@@ -46,6 +44,16 @@ def iterate_minibatches(pep, sh2, targets, batchsize):
     for start_idx in range(0, len(pep) - batchsize + 1, batchsize):
         excerpt = indices[start_idx:start_idx + batchsize]
         yield pep[excerpt], sh2[excerpt], targets[excerpt]
+
+
+def iterate_minibatches_separate(pep, sh2, sh2_mask, targets, batchsize):
+    assert pep.shape[0] == sh2.shape[0] == sh2_mask.shape[0] == targets.shape[0]
+    # shuffle:
+    indices = np.arange(len(pep))
+    np.random.shuffle(indices)
+    for start_idx in range(0, len(pep) - batchsize + 1, batchsize):
+        excerpt = indices[start_idx:start_idx + batchsize]
+        yield pep[excerpt], sh2[excerpt], sh2_mask[excerpt], targets[excerpt]
 
 
 ################################################################################
@@ -82,6 +90,9 @@ parser.add_argument('-no_early_stop', '--no_early_stop', action="store_true",
                     help="Turn off early stopping, default = False", default=False)
 parser.add_argument('-continue_training', '--continue_training', action="store_true",
                     help="Continue training, default = False", default=False)
+parser.add_argument('-separate', '--separate_pep_sh2', action="store_true",
+                    help="Separate the peptide and SH2 so only SH2 goes though the LSTM layer, default = False",
+                    default=False)
 args = parser.parse_args()
 
 
@@ -241,6 +252,12 @@ if CONTINUE:
 else:
     print("# New training (NOT continuing old training)")
 
+SEPARATE = args.separate_pep_sh2
+if SEPARATE:
+    print("# Separating peptide and SH2 so only SH2 goes through the LSTM layer")
+else:
+    print("# Combining peptide and SH2 so only both go through the LSTM layer")
+
 
 ################################################################################
 #  MAIN
@@ -287,17 +304,28 @@ else:
     X_sh2_val = [i for j, i in enumerate(X_sh2_val) if j not in idx]
     y_val = [i for j, i in enumerate(y_val) if j not in idx]
 
+
 # save sequences as np.ndarray instead of list of np.ndarrays:
 # for LSTM we need pep + space + MHC and mask
-X_train, X_train_mask = data_io_func.pad_pep_sh2_mask_multi(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-X_val, X_val_mask = data_io_func.pad_pep_sh2_mask_multi(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-N_FEATURES = X_train.shape[2]
+if SEPARATE:
+    X_pep_train, X_sh2_train, X_train_mask = \
+        data_io_func.pad_pep_sh2_mask(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+    X_pep_val, X_sh2_val, X_val_mask = \
+        data_io_func.pad_pep_sh2_mask(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+    N_PEP_LEN = X_pep_train.shape[1]
+    # features of sh2 used in shaping LSTM layer. This is not 21 if n_aa is more than 1
+    N_FEATURES = X_sh2_train.shape[2]
+else:
+    X_train, X_train_mask = data_io_func.pad_pep_sh2_mask_multi(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+    X_val, X_val_mask = data_io_func.pad_pep_sh2_mask_multi(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+    N_FEATURES = X_train.shape[2]
+
+    print("# X_train shape: " + str(X_train.shape))
+    print("# X_train_mask shape: " + str(X_train_mask.shape))
 
 y_train = data_io_func.pad_seqs(y_train, T_LEN)
 y_val = data_io_func.pad_seqs(y_val, T_LEN)
 
-print("# X_train shape: " + str(X_train.shape))
-print("# X_train_mask shape: " + str(X_train_mask.shape))
 print("# N_FEATURES: " + str(N_FEATURES))
 print("# y_train shape: " + str(y_train.shape))
 
@@ -309,11 +337,16 @@ sym_l_rate = T.scalar()
 print("# Building the network...")
 
 if ARCHITECTURE == "lstm":
-    network, in_pep_sh2, in_pep_sh2_mask = NN_func.build_lstm(n_features=N_FEATURES, n_lstm=N_LSTM,
-                                                              activation=ACTIVATION, dropout=DROPOUT, n_hid=N_HID,
-                                                              w_init=W_INIT)
+    if SEPARATE:
+        network, in_pep, in_sh2, in_sh2_mask = \
+            NN_func.build_lstm(n_features=N_FEATURES, n_lstm=N_LSTM, activation=ACTIVATION, dropout=DROPOUT,
+                               n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
+    else:
+        network, in_pep_sh2, in_pep_sh2_mask = \
+            NN_func.build_lstm(n_features=N_FEATURES, n_lstm=N_LSTM, activation=ACTIVATION, dropout=DROPOUT,
+                               n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
     architecture = np.array([ARCHITECTURE])
-    net_hyper_params = np.array([N_FEATURES, N_LSTM, ACTIVATION, DROPOUT, N_HID, W_INIT])
+    net_hyper_params = np.array([N_FEATURES, N_LSTM, ACTIVATION, DROPOUT, N_HID, W_INIT, SEPARATE])
 else:
     sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
     sys.exit(2)
@@ -376,8 +409,12 @@ else:
     sys.exit(2)
 
 # compile training function
-train_fn = theano.function([in_pep_sh2.input_var, in_pep_sh2_mask.input_var, sym_target, sym_l_rate], loss,
-                           updates=updates, on_unused_input='warn')
+if SEPARATE:
+    train_fn = theano.function([in_pep.input_var, in_sh2.input_var, in_sh2_mask.input_var, sym_target, sym_l_rate],
+                               loss, updates=updates, on_unused_input='warn')
+else:
+    train_fn = theano.function([in_pep_sh2.input_var, in_pep_sh2_mask.input_var, sym_target, sym_l_rate], loss,
+                               updates=updates, on_unused_input='warn')
 
 
 # VALIDATION FUNCTION ----------------------------------------------------------
@@ -392,12 +429,15 @@ test_loss = test_loss.mean()
 
 
 # compile validation function:
-val_fn = theano.function([in_pep_sh2.input_var, in_pep_sh2_mask.input_var, sym_target], test_loss,
-                         on_unused_input='warn')
+if SEPARATE:
+    val_fn = theano.function([in_pep.input_var, in_sh2.input_var, in_sh2_mask.input_var, sym_target], test_loss,
+                             on_unused_input='warn')
+else:
+    val_fn = theano.function([in_pep_sh2.input_var, in_pep_sh2_mask.input_var, sym_target], test_loss,
+                             on_unused_input='warn')
 
 # TRAINING LOOP:----------------------------------------------------------------
 start_time = time.time()
-
 
 print("# Start training loop...")
 
@@ -414,17 +454,30 @@ for e in EPOCHS:
     val_batches = 0
     e_start_time = time.time()
 
-    # shuffle training examples and iterate through minbatches:
-    for batch in iterate_minibatches(X_train, X_train_mask, y_train, BATCH_SIZE):
-        pep_sh2, pep_sh2_mask, targets = batch
-        train_err += train_fn(pep_sh2, pep_sh2_mask, targets.flatten(), LEARNING_RATE)
-        train_batches += 1
+    if SEPARATE:
+        # shuffle training examples and iterate through minbatches:
+        for batch in iterate_minibatches_separate(X_pep_train, X_sh2_train, X_train_mask, y_train, BATCH_SIZE):
+            pep, sh2, sh2_mask, targets = batch
+            train_err += train_fn(pep, sh2, sh2_mask, targets.flatten(), LEARNING_RATE)
+            train_batches += 1
 
-    # predict validation set:
-    for batch in iterate_minibatches(X_val, X_val_mask, y_val, BATCH_SIZE):
-        pep_sh2, pep_sh2_mask, targets = batch
-        val_err += val_fn(pep_sh2, pep_sh2_mask, targets.flatten())
-        val_batches += 1
+        # predict validation set:
+        for batch in iterate_minibatches_separate(X_pep_val, X_sh2_val, X_val_mask, y_val, BATCH_SIZE):
+            pep, sh2, sh2_mask, targets = batch
+            val_err += val_fn(pep, sh2, sh2_mask, targets.flatten())
+            val_batches += 1
+    else:
+        # shuffle training examples and iterate through minbatches:
+        for batch in iterate_minibatches_combine(X_train, X_train_mask, y_train, BATCH_SIZE):
+            pep_sh2, pep_sh2_mask, targets = batch
+            train_err += train_fn(pep_sh2, pep_sh2_mask, targets.flatten(), LEARNING_RATE)
+            train_batches += 1
+
+        # predict validation set:
+        for batch in iterate_minibatches_combine(X_val, X_val_mask, y_val, BATCH_SIZE):
+            pep_sh2, pep_sh2_mask, targets = batch
+            val_err += val_fn(pep_sh2, pep_sh2_mask, targets.flatten())
+            val_batches += 1
 
     # save model:
     if NO_EARLY_STOP:
