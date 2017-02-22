@@ -32,7 +32,7 @@ parser.add_argument('-b', '--beta', help="For a sigmoid transformation a beta va
                     default=1)
 args = parser.parse_args()
 
-# get data file:
+# get working directory:
 if args.working_directory is not None:
     work_dir = args.working_directory
 else:

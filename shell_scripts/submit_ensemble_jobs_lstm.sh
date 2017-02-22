@@ -28,12 +28,9 @@ else
     script=$3
 fi
 
-echo "Args: " $4
-if [ -z "$4" ]; then
-   echo "Hyper parameter file missing!"
-   exit
-else
-    hp_file=$4
+if [ ! -f $DIR/hyper_params.txt ]; then
+    echo "hyper_params.txt not found in working directory!"
+    exit
 fi
 
 ################################################################################
@@ -127,4 +124,4 @@ while read l; do
             sleep 3
         done
     fi
-done < $DIR/$hp_file
+done < $DIR/hyper_params.txt

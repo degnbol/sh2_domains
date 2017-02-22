@@ -5,7 +5,6 @@
 ###################################################################################
 
 echo "Args: " $1
-
 if [ -z "$1" ]; then
     echo "Path to main directory missing!"
     exit
@@ -14,7 +13,6 @@ else
 fi
 
 echo "Args: " $2
-
 if [ -z "$2" ]; then
     echo "Path to script missing!"
     exit
@@ -23,37 +21,23 @@ else
 fi
 
 echo "Args: " $3
-
 if [ -z "$3" ]; then
-    echo "Path to hyper param file missing!"
-    exit
-else
-    hp_file=$3
-fi
-
-echo "Args: " $4
-
-if [ -z "$4" ]; then
     echo "No transformation specified so there will be no inverse transformation performed."
-
-    if [ -n "$5" ]; then
-        echo "Args: " $5
-        echo "Beta is ignored since it should not be specified when no inverse transformation is performed."
-    fi
-
 else
-    transform=$4
+    transform=$3
 
-    echo "Args: " $5
-
-    if [ -z "$5" ]; then
+    echo "Args: " $4
+    if [ -z "$4" ]; then
         echo "No beta given so the default is used for the inverse transformation."
     else
-        beta=$5
+        beta=$4
     fi
 fi
 
-
+if [ ! -f $DIR/hyper_params.txt ]; then
+    echo "hyper_params.txt not found in working directory!"
+    exit
+fi
 
 
 ################################################################################
@@ -80,18 +64,16 @@ while read l; do
 
         # collect all predictions in a single file
 
-        for domain in $DIR/domains/*
+        for TESTDIR in $DIR/domains/*/test
         do
-            TESTDIR="$domain/test"
-
             # put header into a new collection file
-            head -1 $TESTDIR/t.0.feed_forward.$count.txt > $TESTDIR/all_feed_forward.$count.txt
+            head -1 $TESTDIR/t.0.$arch.$count.txt > $TESTDIR/all_$arch.$count.txt
 
             # add each test set prediction and target value row to the file
             CVfolds="0 1 2 3 4"
             for t in $CVfolds
             do
-                cat $TESTDIR/t.$t.feed_forward.$count.txt | grep -v '#' | grep -v 'peptide' >> $TESTDIR/all_feed_forward.$count.txt
+                cat $TESTDIR/t.$t.$arch.$count.txt | grep -v '#' | grep -v 'peptide' >> $TESTDIR/all_$arch.$count.txt
             done
         done
 
@@ -102,7 +84,7 @@ while read l; do
                 /home/projects/vaccine/people/vaju/anaconda/bin/python \
                 $script \
                 -work_dir $DIR/domains \
-                -prediction_file test/all_feed_forward.$count.txt \
+                -prediction_file test/all_$arch.$count.txt \
                 -out $DIR/summary.$count.txt \
                 -data_enc $data_enc \
                 -lr $learning_rate \
@@ -126,12 +108,12 @@ while read l; do
         rm -f $DIR/logs/error/sum_err.$count.txt
         rm -f $DIR/logs/out/sum_out.$count.txt
 
-        qsub -W group_list=vaccine -A vaccine -N sum.feed_forward.$count.log -e $DIR/logs/error/sum_err.$count.txt -o $DIR/logs/out/sum_out.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/sum_cmds.$count.sh
+        qsub -W group_list=vaccine -A vaccine -N sum.$arch.$count.log -e $DIR/logs/error/sum_err.$count.txt -o $DIR/logs/out/sum_out.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/sum_cmds.$count.sh
 
         # wait before submitting next job to give it time to compile
         sleep 3
     fi
-done < $DIR/$hp_file
+done < $DIR/hyper_params.txt
 
 
 
