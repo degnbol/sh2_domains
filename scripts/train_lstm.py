@@ -342,11 +342,11 @@ if ARCHITECTURE == "lstm":
     if SEPARATE:
         network, in_pep, in_sh2, in_sh2_mask = \
             NN_func.build_lstm(n_features=N_FEATURES, n_lstm=N_LSTM, activation=ACTIVATION, dropout=DROPOUT,
-                               n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
+                               n_hid=N_HID, w_init=W_INIT, n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
     else:
         network, in_pep_sh2, in_pep_sh2_mask = \
             NN_func.build_lstm(n_features=N_FEATURES, n_lstm=N_LSTM, activation=ACTIVATION, dropout=DROPOUT,
-                               n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
+                               n_hid=N_HID, w_init=W_INIT, n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
     architecture = np.array([ARCHITECTURE])
     net_hyper_params = np.array([N_FEATURES, N_LSTM, ACTIVATION, DROPOUT, N_HID, W_INIT, SEPARATE])
 else:
