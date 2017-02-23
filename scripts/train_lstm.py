@@ -312,15 +312,16 @@ if SEPARATE:
         data_io_func.pad_pep_sh2_mask_multi_separate(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
     X_pep_val, X_sh2_val, X_val_mask = \
         data_io_func.pad_pep_sh2_mask_multi_separate(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-    N_PEP_LEN = X_pep_train.shape[1]
+    N_PEP_FEATURES = X_pep_train.shape[2]
     # features of sh2 used in shaping LSTM layer. This is not 21 if n_aa is more than 1
-    N_FEATURES = X_sh2_train.shape[2]
+    N_SH2_FEATURES = X_sh2_train.shape[2]
 else:
     X_train, X_train_mask = \
         data_io_func.pad_pep_sh2_mask_multi(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
     X_val, X_val_mask = \
         data_io_func.pad_pep_sh2_mask_multi(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-    N_FEATURES = X_train.shape[2]
+    N_PEP_FEATURES = X_train.shape[2]
+    N_SH2_FEATURES = X_train.shape[2]
 
     print("# X_train shape: " + str(X_train.shape))
     print("# X_train_mask shape: " + str(X_train_mask.shape))
@@ -328,7 +329,8 @@ else:
 y_train = data_io_func.pad_seqs(y_train, T_LEN)
 y_val = data_io_func.pad_seqs(y_val, T_LEN)
 
-print("# N_FEATURES: " + str(N_FEATURES))
+print("# N_PEP_FEATURES: " + str(N_PEP_FEATURES))
+print("# N_SH2_FEATURES: " + str(N_SH2_FEATURES))
 print("# y_train shape: " + str(y_train.shape))
 
 # Prepare Theano variables for targets and learning rate:
@@ -341,14 +343,16 @@ print("# Building the network...")
 if ARCHITECTURE == "lstm":
     if SEPARATE:
         network, in_pep, in_sh2, in_sh2_mask = \
-            NN_func.build_lstm(n_features=N_FEATURES, n_lstm=N_LSTM, activation=ACTIVATION, dropout=DROPOUT,
-                               n_hid=N_HID, w_init=W_INIT, n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
+            NN_func.build_lstm(n_pep_features=N_PEP_FEATURES, n_sh2_features=N_SH2_FEATURES, n_lstm=N_LSTM,
+                               activation=ACTIVATION, dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT,
+                               n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
     else:
         network, in_pep_sh2, in_pep_sh2_mask = \
-            NN_func.build_lstm(n_features=N_FEATURES, n_lstm=N_LSTM, activation=ACTIVATION, dropout=DROPOUT,
-                               n_hid=N_HID, w_init=W_INIT, n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
+            NN_func.build_lstm(n_pep_features=N_PEP_FEATURES, n_sh2_features=N_SH2_FEATURES, n_lstm=N_LSTM,
+                               activation=ACTIVATION, dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT,
+                               n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
     architecture = np.array([ARCHITECTURE])
-    net_hyper_params = np.array([N_FEATURES, N_LSTM, ACTIVATION, DROPOUT, N_HID, W_INIT, SEPARATE])
+    net_hyper_params = np.array([N_PEP_FEATURES, N_SH2_FEATURES, N_LSTM, ACTIVATION, DROPOUT, N_HID, W_INIT, SEPARATE])
 else:
     sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
     sys.exit(2)

@@ -100,7 +100,7 @@ def build_feed_forward(n_features, seq_len, activation, dropout, n_hid, w_init):
 
 
 # define LSTM network:-----------------------------------------------------
-def build_lstm(n_features, n_lstm, activation, dropout, n_hid, w_init, n_pep_len, separate):
+def build_lstm(n_pep_features, n_sh2_features, n_lstm, activation, dropout, n_hid, w_init, n_pep_len, separate):
 
     # set activation function:
     nonlin = set_activation(activation)
@@ -108,10 +108,10 @@ def build_lstm(n_features, n_lstm, activation, dropout, n_hid, w_init, n_pep_len
     winit = set_w_init(w_init)
     # input layer:
     if separate:
-        l_in_pep = lasagne.layers.InputLayer((None, n_pep_len, n_features))
-        l_in = lasagne.layers.InputLayer((None, None, n_features))
+        l_in_pep = lasagne.layers.InputLayer((None, n_pep_len, n_pep_features))
+        l_in = lasagne.layers.InputLayer((None, None, n_sh2_features))
     else:
-        l_in = lasagne.layers.InputLayer((None, n_pep_len, n_features))
+        l_in = lasagne.layers.InputLayer((None, n_pep_len, n_sh2_features))
     # mask layer:
     l_in_mask = lasagne.layers.InputLayer((None, None))
     # LSTM layer:
@@ -123,7 +123,7 @@ def build_lstm(n_features, n_lstm, activation, dropout, n_hid, w_init, n_pep_len
 
     if separate:
         # the layer is reshaped to avoid flattening. It is required that n_lstm is divisible by 21
-        l_lstm_reshape = lasagne.layers.ReshapeLayer(l_lstm, ([0], -1, n_features))
+        l_lstm_reshape = lasagne.layers.ReshapeLayer(l_lstm, ([0], -1, n_pep_features))
         # combine peptide layer with sh2 layer
         l_lstm = lasagne.layers.concat([l_lstm_reshape, l_in_pep], axis=1)
         print("# concatenated dimensions: " + str(l_lstm.output_shape))
