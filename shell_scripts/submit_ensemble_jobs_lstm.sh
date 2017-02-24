@@ -22,10 +22,18 @@ fi
 
 echo "Args: " $3
 if [ -z "$3" ]; then
+   echo "Path to file with domain names missing!"
+   exit
+else
+    domain_file=$3
+fi
+
+echo "Args: " $4
+if [ -z "$4" ]; then
    echo "Path to python script missing!"
    exit
 else
-    script=$3
+    script=$4
 fi
 
 if [ ! -f $DIR/hyper_params.txt ]; then
@@ -93,6 +101,7 @@ while read l; do
                     /home/projects/vaccine/people/vaju/anaconda/bin/python \
                     $script \
                     -test_data $tdata \
+                    -domain_file $domain_file \
                     -encoding $data_enc \
                     -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                     -max_pep_seq_length -1 \

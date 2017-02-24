@@ -20,8 +20,6 @@ else
     DATA=$2
 fi
 
-# it is assumed that this file has all domains.
-# It is not (yet) implemented that you can use a subset of the available domains.
 echo "Args: " $3
 if [ -z "$3" ]; then
    echo "Path to file with domain names missing!"
