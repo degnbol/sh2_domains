@@ -63,23 +63,18 @@ while read l; do
 
         let count=count+1
 
-
         # collect all predictions in a single file
+        # put header into a new collection file
+        head -1 $DIR/test/t.0.$arch.$count.txt > $DIR/test/all_$arch.$count.txt
 
-        for TESTDIR in $DIR/domains/*/test
+        # add each test set prediction and target value row to the file
+        CVfolds="0 1 2 3 4"
+        for t in $CVfolds
         do
-            # put header into a new collection file
-            head -1 $TESTDIR/t.0.$arch.$count.txt > $TESTDIR/all_$arch.$count.txt
-
-            # add each test set prediction and target value row to the file
-            CVfolds="0 1 2 3 4"
-            for t in $CVfolds
-            do
-                cat $TESTDIR/t.$t.$arch.$count.txt | grep -v '#' | grep -v 'peptide' >> $TESTDIR/all_$arch.$count.txt
-            done
+            cat $DIR/test/t.$t.$arch.$count.txt | grep -v '#' | grep -v 'peptide' >> $DIR/test/all_$arch.$count.txt
         done
 
-        # create summary file with overview of performance for each SH2 domain
+        # create summary file with overview of performance
 
         cmd="OMP_NUM_THREADS=1 \
                 THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
