@@ -214,7 +214,8 @@ for paramfile in ensemble:
             N_HID = int(hyper_params[4])
             W_INIT = hyper_params[5]
 
-            network, in_pep_sh2, in_pep_sh2_mask = NN_func.build_lstm(n_features=N_FEATURES, n_lstm=N_LSTM,
+            network, in_pep_sh2, in_pep_sh2_mask = NN_func.build_lstm(n_pep_features=N_FEATURES,
+                                                                      n_sh2_features=N_FEATURES, n_lstm=N_LSTM,
                                                                       activation=ACTIVATION, dropout=DROPOUT,
                                                                       n_hid=N_HID, w_init=W_INIT)
         else:
