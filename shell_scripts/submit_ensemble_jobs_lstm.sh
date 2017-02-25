@@ -79,6 +79,7 @@ while read l; do
     nested="${h_params[0]}"
     arch="${h_params[1]}"
     data_enc="${h_params[5]}"
+    n_aa="${h_params[12]}"
 
     if [ "$arch" != "architecture" ]; then
         let count=count+1
@@ -105,6 +106,7 @@ while read l; do
                     -encoding $data_enc \
                     -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                     -max_pep_seq_length -1 \
+                    -n_aa $n_aa \
                     -out $DIR/test/t.$t.$arch.$count.txt \
                     -ensemblelist"
 

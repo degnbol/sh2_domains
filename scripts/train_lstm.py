@@ -200,7 +200,7 @@ except argparse.ArgumentError:
 
 try:
     N_LSTM = int(args.n_lstm)
-    print("# number of hidden units: " + str(N_LSTM))
+    print("# number of LSTM units: " + str(N_LSTM))
 except argparse.ArgumentError:
     sys.stderr.write("Problem with number of LSTM neurons specification (option -n_lstm)!\n")
     sys.exit(2)

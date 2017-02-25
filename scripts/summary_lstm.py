@@ -164,7 +164,7 @@ with open(outfile, 'w') as out:
 
         # save to file
         out.write(unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + data_encoding + '\t' +
-                  learning_rate + '\t' + n_hid + '\n')
+                  learning_rate + '\t' + n_hid + '\t' + n_lstm + '\t' + n_aa + '\n')
 
 
 

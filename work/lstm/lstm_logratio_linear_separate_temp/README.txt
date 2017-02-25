@@ -9,7 +9,6 @@ echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t21\t
 echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t42\t3\tyes" >> work/lstm/lstm_logratio_linear_separate_temp/hyper_params.txt
 echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t105\t3\tyes" >> work/lstm/lstm_logratio_linear_separate_temp/hyper_params.txt
 
-
 ################################################################################
 #  TRAIN NET
 ################################################################################
