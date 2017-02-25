@@ -14,7 +14,7 @@ echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t42\t
 echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t105\t1\tyes" >> work/lstm/lstm_logratio_linear_separate/hyper_params.txt
 echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t105\t3\tyes" >> work/lstm/lstm_logratio_linear_separate/hyper_params.txt
 echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t30\t50\t20\t105\t1\tyes" >> work/lstm/lstm_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tsparse\t0.0\t0.0001\t20\t50\t20\t105\t1\tyes" >> work/lstm/lstm_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tsparse\t0.0\t0.0001\t20\t50\t20\t100\t1\tyes" >> work/lstm/lstm_logratio_linear_separate/hyper_params.txt
 
 
 ################################################################################
