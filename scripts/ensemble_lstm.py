@@ -38,14 +38,20 @@ import NN_func
 # own custom data iteration function. For small datasets, you can also copy
 # them to GPU at once for slightly improved performance. This would involve
 # several changes in the main program, though, and is not demonstrated here.
-
-
-def iterate_minibatches(X, X_mask, batchsize):
-    assert X.shape[0] == X_mask.shape[0]
-    indices = np.arange(len(X))
-    for start_idx in range(0, len(X), batchsize):
+def iterate_minibatches_combine(pep, mask, batchsize):
+    assert pep.shape[0] == mask.shape[0]
+    indices = np.arange(len(pep))
+    for start_idx in range(0, len(pep), batchsize):
         excerpt = indices[start_idx:start_idx + batchsize]
-        yield X[excerpt], X_mask[excerpt], excerpt
+        yield pep[excerpt], mask[excerpt], excerpt
+
+
+def iterate_minibatches_separate(pep, sh2, mask, batchsize):
+    assert pep.shape[0] == sh2.shape[0] == mask.shape[0]
+    indices = np.arange(len(pep))
+    for start_idx in range(0, len(pep), batchsize):
+        excerpt = indices[start_idx:start_idx + batchsize]
+        yield pep[excerpt], sh2[excerpt], mask[excerpt], excerpt
 
 
 ################################################################################
@@ -63,6 +69,9 @@ parser.add_argument('-n_aa', '--n_aa',  help="number of amino acids to present i
                     default=1)
 parser.add_argument('-out', '--outfile',  help="file to store output table")
 parser.add_argument('-ensemblelist', '--ensemblelist', nargs='+', help="list of files that are the ensemble models")
+parser.add_argument('-separate', '--separate_pep_sh2', action="store_true",
+                    help="Separate the peptide and SH2 so only SH2 goes though the LSTM layer, default = False",
+                    default=False)
 args = parser.parse_args()
 
 # get testfile:
@@ -122,6 +131,12 @@ else:
     sys.stderr.write("Please specify data file with hyper parameters and weight files!\n")
     sys.exit(2)
 
+SEPARATE = args.separate_pep_sh2
+if SEPARATE:
+    print("# Separating peptide and SH2 so only SH2 goes through the LSTM layer")
+else:
+    print("# Combining peptide and SH2 so only both go through the LSTM layer")
+
 
 # constant set for batch size. This is because matrices can get too big for the network to handle in one go.
 BATCH_SIZE = 10000
@@ -159,16 +174,34 @@ else:
     X_sh2 = [i for j, i in enumerate(X_sh2) if j not in idx]
     y = [i for j, i in enumerate(y) if j not in idx]
 
+n_pep = len(X_pep)
+print("# len X pep: " + str(n_pep))
 
 # save sequences as np.ndarray instead of list of np.ndarrays:
 # for LSTM we need pep + space + MHC and mask
-X, X_mask = data_io_func.pad_pep_sh2_mask_multi(X_pep, X_sh2, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-N_FEATURES = X.shape[2]
+if SEPARATE:
+    X_pep, X_sh2, X_mask = \
+        data_io_func.pad_pep_sh2_mask_multi_separate(X_pep, X_sh2, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+    N_PEP_FEATURES = X_pep.shape[2]
+    # features of sh2 used in shaping LSTM layer. This is not 21 if n_aa is more than 1
+    N_SH2_FEATURES = X_sh2.shape[2]
+
+    print("# X_pep shape: " + str(X_pep.shape))
+    print("# X_sh2 shape: " + str(X_sh2.shape))
+    print("# X_mask shape: " + str(X_mask.shape))
+else:
+    X, X_mask = data_io_func.pad_pep_sh2_mask_multi(X_pep, X_sh2, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
+    N_PEP_FEATURES = X.shape[2]
+    N_SH2_FEATURES = X.shape[2]
+
+    print("# X shape: " + str(X.shape))
+    print("# X_mask shape: " + str(X_mask.shape))
+
+
 y = data_io_func.pad_seqs(y, T_LEN)
 
-print("# X shape: " + str(X.shape))
-print("# X_mask shape: " + str(X_mask.shape))
-print("# N_FEATURES: " + str(N_FEATURES))
+print("# N_PEP_FEATURES: " + str(N_PEP_FEATURES))
+print("# N_SH2_FEATURES: " + str(N_SH2_FEATURES))
 print("# y shape: " + str(y.shape))
 
 # save Amino Acid sequences of peptides and save a list of domain names for each peptide:
@@ -180,8 +213,7 @@ pep_aa, sh2_domain = data_io_func.get_pep_aa_sh2(testfile, sh2_seq, MAX_PEP_SEQ_
 ################################################################################
 
 # variable to store predictions in:
-all_pred = np.zeros((len(ensemble), len(X_pep)))
-print("# len X pep: " + str(len(X_pep)))
+all_pred = np.zeros((len(ensemble), n_pep))
 
 # go through each net and predict:
 # this count parameter is different from the one separating different hyper param configurations
@@ -207,18 +239,25 @@ for paramfile in ensemble:
 
             print("# Building new lstm network")
 
-            N_FEATURES = int(hyper_params[0])
-            N_LSTM = int(hyper_params[1])
-            ACTIVATION = hyper_params[2]
-            DROPOUT = float(hyper_params[3])
-            N_HID = int(hyper_params[4])
-            W_INIT = hyper_params[5]
+            N_PEP_FEATURES = int(hyper_params[0])
+            N_SH2_FEATURES = int(hyper_params[1])
+            N_LSTM = int(hyper_params[2])
+            ACTIVATION = hyper_params[3]
+            DROPOUT = float(hyper_params[4])
+            N_HID = int(hyper_params[5])
+            W_INIT = hyper_params[6]
+            assert SEPARATE == hyper_params[7]
 
-            network, in_pep_sh2, in_pep_sh2_mask = NN_func.build_lstm(n_pep_features=N_FEATURES,
-                                                                      n_sh2_features=N_FEATURES, n_lstm=N_LSTM,
-                                                                      activation=ACTIVATION, dropout=DROPOUT,
-                                                                      n_hid=N_HID, w_init=W_INIT,
-                                                                      n_pep_len=MAX_PEP_SEQ_LEN, separate=False)
+            if SEPARATE:
+                network, in_pep, in_sh2, in_sh2_mask = \
+                    NN_func.build_lstm(n_pep_features=N_PEP_FEATURES, n_sh2_features=N_SH2_FEATURES, n_lstm=N_LSTM,
+                                       activation=ACTIVATION, dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT,
+                                       n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
+            else:
+                network, in_pep_sh2, in_pep_sh2_mask = \
+                    NN_func.build_lstm(n_pep_features=N_PEP_FEATURES, n_sh2_features=N_SH2_FEATURES, n_lstm=N_LSTM,
+                                       activation=ACTIVATION, dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT,
+                                       n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
         else:
             sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
             sys.exit(2)
@@ -227,7 +266,13 @@ for paramfile in ensemble:
         prediction = lasagne.layers.get_output(network, deterministic=True)
 
         # compile validation function:
-        pred_fn = theano.function([in_pep_sh2.input_var, in_pep_sh2_mask.input_var], prediction, allow_input_downcast=True)
+
+        if SEPARATE:
+            pred_fn = theano.function([in_pep.input_var, in_sh2.input_var, in_sh2_mask.input_var], prediction,
+                                      allow_input_downcast=True)
+        else:
+            pred_fn = theano.function([in_pep_sh2.input_var, in_pep_sh2_mask.input_var], prediction,
+                                      allow_input_downcast=True)
 
     print("# Set weights")
     # SET WEIGHTS---------------------------------------------------------------
@@ -244,9 +289,14 @@ for paramfile in ensemble:
     print("# Run forward pass")
     # RUN FORWARD PASS----------------------------------------------------------
     # predict validation set:
-    for batch in iterate_minibatches(X, X_mask, BATCH_SIZE):
-        x, x_mask, excerpt = batch
-        all_pred[count][excerpt] = pred_fn(x, x_mask).flatten()
+    if SEPARATE:
+        for batch in iterate_minibatches_separate(X_pep, X_sh2, X_mask, BATCH_SIZE):
+            x_pep, x_sh2, x_mask, excerpt = batch
+            all_pred[count][excerpt] = pred_fn(x_pep, x_sh2, x_mask).flatten()
+    else:
+        for batch in iterate_minibatches_combine(X, X_mask, BATCH_SIZE):
+            x, x_mask, excerpt = batch
+            all_pred[count][excerpt] = pred_fn(x, x_mask).flatten()
 
     old_hyper_params = hyper_params
     count += 1

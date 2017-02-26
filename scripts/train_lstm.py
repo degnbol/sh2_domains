@@ -326,6 +326,7 @@ else:
     print("# X_train shape: " + str(X_train.shape))
     print("# X_train_mask shape: " + str(X_train_mask.shape))
 
+
 y_train = data_io_func.pad_seqs(y_train, T_LEN)
 y_val = data_io_func.pad_seqs(y_val, T_LEN)
 
