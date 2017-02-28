@@ -53,6 +53,8 @@ while read l; do
     IFS=':' read -a h_params <<< "$line"
 
     arch="${h_params[1]}"
+    update="${h_params[2]}"
+    activation="${h_params[3]}"
     data_enc="${h_params[5]}"
     learning_rate="${h_params[7]}"
     n_hid="${h_params[8]}"
@@ -82,6 +84,8 @@ while read l; do
                 $script \
                 -prediction_file $DIR/test/all_$arch.$count.txt \
                 -out $DIR/summary.$count.txt \
+                -update $update \
+                -activation $activation \
                 -data_enc $data_enc \
                 -lr $learning_rate \
                 -n_hid $n_hid \
