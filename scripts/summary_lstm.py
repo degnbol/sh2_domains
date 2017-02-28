@@ -22,6 +22,8 @@ parser = argparse.ArgumentParser()
 parser.add_argument('-prediction_file', '--prediction_file',
                     help="File containing all peptides, their prediction and target value")
 parser.add_argument('-out', '--outfile',  help="File to store output table")
+parser.add_argument('-update', '--update', help="Weight update function used")
+parser.add_argument('-activation', '--activation', help="Activation function used in each node")
 parser.add_argument('-data_enc', '--data_encoding', help="Encoding of peptides with either sparse or BLOSUM")
 parser.add_argument('-lr', '--learning_rate', help="Learning rate used for the models")
 parser.add_argument('-n_hid', '--hidden_nodes', help="Number of hidden nodes used")
@@ -44,6 +46,18 @@ if args.outfile is not None:
     outfile = args.outfile
 else:
     sys.stderr.write("Please specify output file!\n")
+    sys.exit(2)
+
+if args.update is not None:
+    update = args.update
+else:
+    sys.stderr.write("Please specify update function!\n")
+    sys.exit(2)
+
+if args.activation is not None:
+    activation = args.activation
+else:
+    sys.stderr.write("Please specify activation function!\n")
     sys.exit(2)
 
 if args.data_encoding is not None:
@@ -163,8 +177,9 @@ with open(outfile, 'w') as out:
         auc = roc_auc_score(y_binary.flatten(), pred_sub.flatten())
 
         # save to file
-        out.write(unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + data_encoding + '\t' +
-                  learning_rate + '\t' + n_hid + '\t' + n_lstm + '\t' + n_aa + '\n')
+        out.write(unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' +
+                  activation + '\t' + data_encoding + '\t' + learning_rate + '\t' + n_hid + '\t' + n_lstm + '\t' +
+                  n_aa + '\n')
 
 
 
