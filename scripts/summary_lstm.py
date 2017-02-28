@@ -129,7 +129,7 @@ def inverse_sigmoid(target, beta):
 # open file
 with open(outfile, 'w') as out:
     # write header
-    out.write("SH2\tPCC\tspearman\tAUC\tdata_encoding\tlearning_rate\thidden_nodes\tlstm_nodes\tn_aa\n")
+    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tlearning_rate\thidden_nodes\tlstm_nodes\tn_aa\n")
 
     # collect data from file
     domains = []
