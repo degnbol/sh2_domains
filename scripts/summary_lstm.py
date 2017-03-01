@@ -188,6 +188,7 @@ with open(outfile, 'w') as out:
                   activation + '\t' + data_encoding + '\t' + learning_rate + '\t' + n_hid + '\t' + n_lstm + '\t' +
                   n_aa + '\t' + separate + '\n')
 
+print("# Done!")
 
 
 
