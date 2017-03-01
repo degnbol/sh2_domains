@@ -29,6 +29,7 @@ parser.add_argument('-lr', '--learning_rate', help="Learning rate used for the m
 parser.add_argument('-n_hid', '--hidden_nodes', help="Number of hidden nodes used")
 parser.add_argument('-n_lstm', '--lstm_nodes', help="Number of LSTM nodes used")
 parser.add_argument('-n_aa', '--n_aa', help="Number of amino acids presented per time step")
+parser.add_argument('-n_separate', '--n_separate', help="Whether the input is separated into peptide and SH2 domain")
 parser.add_argument('-transform', '--transformation',
                     help="If the transformation used is specified, the values are transformed back to find correlations")
 parser.add_argument('-b', '--beta', help="For a sigmoid transformation a beta value can be specified, default=1",
@@ -90,6 +91,12 @@ else:
     sys.stderr.write("Please specify n_aa (number of AA per time step)!\n")
     sys.exit(2)
 
+if args.separate is not None:
+    separate = args.separate
+else:
+    sys.stderr.write("Please specify separate!\n")
+    sys.exit(2)
+
 # get transformation and possibly beta
 if args.transformation is not None:
     if args.transformation == 'sigmoid':
@@ -129,7 +136,7 @@ def inverse_sigmoid(target, beta):
 # open file
 with open(outfile, 'w') as out:
     # write header
-    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tlearning_rate\thidden_nodes\tlstm_nodes\tn_aa\n")
+    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tlearning_rate\thidden_nodes\tlstm_nodes\tn_aa\tseparate\n")
 
     # collect data from file
     domains = []
@@ -179,7 +186,7 @@ with open(outfile, 'w') as out:
         # save to file
         out.write(unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' +
                   activation + '\t' + data_encoding + '\t' + learning_rate + '\t' + n_hid + '\t' + n_lstm + '\t' +
-                  n_aa + '\n')
+                  n_aa + '\t' + separate + '\n')
 
 
 

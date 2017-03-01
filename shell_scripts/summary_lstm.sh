@@ -60,6 +60,7 @@ while read l; do
     n_hid="${h_params[8]}"
     n_lstm="${h_params[11]}"
     n_aa="${h_params[12]}"
+    separate="${h_params[13]}"
 
     if [ "$arch" != "architecture" ];then
 
@@ -90,7 +91,8 @@ while read l; do
                 -lr $learning_rate \
                 -n_hid $n_hid \
                 -n_lstm $n_lstm \
-                -n_aa $n_aa"
+                -n_aa $n_aa \
+                -separate $separate"
 
         if [ -n "$transform" ]; then
            cmd="$cmd \
