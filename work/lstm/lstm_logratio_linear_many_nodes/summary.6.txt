@@ -1,1 +1,0 @@
-SH2	PCC	spearman	AUC	update	activation	data_encoding	learning_rate	hidden_nodes	lstm_nodes	n_aa
