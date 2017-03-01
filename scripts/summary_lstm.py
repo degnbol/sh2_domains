@@ -29,7 +29,7 @@ parser.add_argument('-lr', '--learning_rate', help="Learning rate used for the m
 parser.add_argument('-n_hid', '--hidden_nodes', help="Number of hidden nodes used")
 parser.add_argument('-n_lstm', '--lstm_nodes', help="Number of LSTM nodes used")
 parser.add_argument('-n_aa', '--n_aa', help="Number of amino acids presented per time step")
-parser.add_argument('-n_separate', '--n_separate', help="Whether the input is separated into peptide and SH2 domain")
+parser.add_argument('-separate', '--separate', help="Whether the input is separated into peptide and SH2 domain")
 parser.add_argument('-transform', '--transformation',
                     help="If the transformation used is specified, the values are transformed back to find correlations")
 parser.add_argument('-b', '--beta', help="For a sigmoid transformation a beta value can be specified, default=1",
