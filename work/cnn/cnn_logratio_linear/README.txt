@@ -4,7 +4,7 @@
 
 # prepare hyper parameter file:
 
-echo -e "nested\tarchitecture\tupdate\tactivation\tweight_init\tdata_encoding\tdropout\tlearning_rate\tn_hidden\tepochs\tbatch_size\tn_filters\tfilter_size" > work/cnn/cnn_logratio_linear/hyper_params.txt
+echo -e "nested\tarchitecture\tupdate\tactivation\tweight_init\tdata_encoding\tdropout\tlearning_rate\tn_hidden\tepochs\tbatch_size\tn_filters\tfilter_sizes" > work/cnn/cnn_logratio_linear/hyper_params.txt
 echo -e "yes\tcnn\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t50\t20\t20\t3 5 7" >> work/cnn/cnn_logratio_linear/hyper_params.txt
 
 
@@ -14,7 +14,7 @@ echo -e "yes\tcnn\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t50\t20\t20\t3 5 
 
 ./shell_scripts/submit_training_jobs_cnn.sh \
   /home/projects/vaccine/people/s134801/sh2_domains/work/cnn/cnn_logratio_linear \
-  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/partitions/logratio_linear \
+  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/partitions/logratio_linear_head \
   /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/domains \
   /home/projects/vaccine/people/s134801/sh2_domains/scripts/train_cnn.py
 

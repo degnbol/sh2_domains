@@ -36,7 +36,7 @@ theano.config.floatX = 'float32'
 # own custom data iteration function. For small datasets, you can also copy
 # them to GPU at once for slightly improved performance. This would involve
 # several changes in the main program, though, and is not demonstrated here.
-def iterate_minibatches_combine(pep, sh2, targets, batchsize):
+def iterate_minibatches(pep, sh2, targets, batchsize):
     assert pep.shape[0] == sh2.shape[0] == targets.shape[0]
     # shuffle:
     indices = np.arange(len(pep))
@@ -44,16 +44,6 @@ def iterate_minibatches_combine(pep, sh2, targets, batchsize):
     for start_idx in range(0, len(pep) - batchsize + 1, batchsize):
         excerpt = indices[start_idx:start_idx + batchsize]
         yield pep[excerpt], sh2[excerpt], targets[excerpt]
-
-
-def iterate_minibatches_separate(pep, sh2, sh2_mask, targets, batchsize):
-    assert pep.shape[0] == sh2.shape[0] == sh2_mask.shape[0] == targets.shape[0]
-    # shuffle:
-    indices = np.arange(len(pep))
-    np.random.shuffle(indices)
-    for start_idx in range(0, len(pep) - batchsize + 1, batchsize):
-        excerpt = indices[start_idx:start_idx + batchsize]
-        yield pep[excerpt], sh2[excerpt], sh2_mask[excerpt], targets[excerpt]
 
 
 ################################################################################
@@ -77,7 +67,7 @@ parser.add_argument('-activation', '--activation',  help="Activation function, d
 parser.add_argument('-dropout', '--dropout',  help="Dropout (0-0.99 corresponding to 0-99%), default = 0", default=0)
 parser.add_argument('-n_hid', '--n_hid',  help="Size of 1st hidden layer, default = 60", default=60)
 parser.add_argument('-n_filters', '--n_filters',  help="Number of filters used in the CNN, default = 20", default=20)
-parser.add_argument('-filter_size', '--filter_size', nargs="+", help="Size of the filters in the CNN, default=[3,5,7]",
+parser.add_argument('-filter_sizes', '--filter_sizes', nargs="+", help="Size of the filters in the CNN, default=[3,5,7]",
                     default=[3, 5, 7])
 parser.add_argument('-architecture', '--architecture',  help="Neural network architecture, default = feed_forward",
                     default="feed_forward")
@@ -86,15 +76,10 @@ parser.add_argument('-w_init', '--w_init',  help="Weight initialization, default
 parser.add_argument('-cost_function', '--cost_function',  help="Cost function, default = squared_error",
                     default="squared_error")
 parser.add_argument('-seed', '--seed',  help="Seed for random number init., default = -1", default=-1)
-parser.add_argument('-n_aa', '--n_aa',  help="number of amino acids to present in each LSTM time step, default = 1",
-                    default=1)
 parser.add_argument('-no_early_stop', '--no_early_stop', action="store_true",
                     help="Turn off early stopping, default = False", default=False)
 parser.add_argument('-continue_training', '--continue_training', action="store_true",
                     help="Continue training, default = False", default=False)
-parser.add_argument('-separate', '--separate_pep_sh2', action="store_true",
-                    help="Separate the peptide and SH2 so only SH2 goes though the LSTM layer, default = False",
-                    default=False)
 args = parser.parse_args()
 
 
@@ -208,10 +193,10 @@ except argparse.ArgumentError:
     sys.exit(2)
 
 try:
-    FILTER_SIZE = tuple(args.filter_size)
-    print("# Filter sizes in CNN: " + str(FILTER_SIZE))
+    FILTER_SIZES = tuple(args.filter_sizes)
+    print("# Filter sizes in CNN: " + str(FILTER_SIZES))
 except argparse.ArgumentError:
-    sys.stderr.write("Problem with filter sizes in CNN specification (option -filter_size)!\n")
+    sys.stderr.write("Problem with filter sizes in CNN specification (option -filter_sizes)!\n")
     sys.exit(2)
 
 try:
@@ -242,13 +227,6 @@ except argparse.ArgumentError:
     sys.stderr.write("Problem with seed specification (option -seed)!\n")
     sys.exit(2)
 
-try:
-    N_AA = int(args.n_aa)
-    print("# number of AA / time step: " + str(N_AA))
-except argparse.ArgumentError:
-    sys.stderr.write("Problem with number of AA / time step specification (option -n_aa)!\n")
-    sys.exit(2)
-
 NO_EARLY_STOP = args.no_early_stop
 if NO_EARLY_STOP:
     print("# Early stopping is turned OFF")
@@ -260,13 +238,6 @@ if CONTINUE:
     print("# Training is CONTINUED")
 else:
     print("# New training (NOT continuing old training)")
-
-SEPARATE = args.separate_pep_sh2
-if SEPARATE:
-    print("# Separating peptide and SH2 so only SH2 goes through the LSTM layer")
-else:
-    print("# Combining peptide and SH2 so only both go through the LSTM layer")
-
 
 ################################################################################
 #  MAIN
@@ -315,33 +286,19 @@ else:
 
 
 # save sequences as np.ndarray instead of list of np.ndarrays:
-# for LSTM we need pep + space + MHC and mask
-if SEPARATE:
-    X_pep_train, X_sh2_train, X_train_mask = \
-        data_io_func.pad_pep_sh2_mask_multi_separate(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-    X_pep_val, X_sh2_val, X_val_mask = \
-        data_io_func.pad_pep_sh2_mask_multi_separate(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-    N_PEP_FEATURES = X_pep_train.shape[2]
-    # features of sh2 used in shaping LSTM layer. This is not 21 if n_aa is more than 1
-    N_SH2_FEATURES = X_sh2_train.shape[2]
-else:
-    X_train, X_train_mask = \
-        data_io_func.pad_pep_sh2_mask_multi(X_pep_train, X_sh2_train, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-    X_val, X_val_mask = \
-        data_io_func.pad_pep_sh2_mask_multi(X_pep_val, X_sh2_val, MAX_PEP_SEQ_LEN, MAX_SH2_SEQ_LEN, N_AA)
-    N_PEP_FEATURES = X_train.shape[2]
-    N_SH2_FEATURES = X_train.shape[2]
-
-    print("# X_train shape: " + str(X_train.shape))
-    print("# X_train_mask shape: " + str(X_train_mask.shape))
-
+# for CNN we need pep + space + MHC and mask
+X_pep_train = data_io_func.pad_seqs_T(X_pep_train, MAX_PEP_SEQ_LEN)
+X_sh2_train = data_io_func.pad_seqs_T(X_sh2_train, MAX_SH2_SEQ_LEN)
+X_pep_val = data_io_func.pad_seqs_T(X_pep_val, MAX_PEP_SEQ_LEN)
+X_sh2_val = data_io_func.pad_seqs_T(X_sh2_val, MAX_SH2_SEQ_LEN)
+assert X_pep_train.shape[2] == X_sh2_train.shape[2] == X_pep_val.shape[2] == X_sh2_val.shape[2]
+N_FEATURES = X_pep_train.shape[2]
+print("# N_FEATURES: " + str(N_FEATURES))
 
 y_train = data_io_func.pad_seqs(y_train, T_LEN)
+print("# y_train shape: " + str(y_train.shape))
 y_val = data_io_func.pad_seqs(y_val, T_LEN)
 
-print("# N_PEP_FEATURES: " + str(N_PEP_FEATURES))
-print("# N_SH2_FEATURES: " + str(N_SH2_FEATURES))
-print("# y_train shape: " + str(y_train.shape))
 
 # Prepare Theano variables for targets and learning rate:
 sym_target = T.vector('targets', dtype='float32')
@@ -350,14 +307,13 @@ sym_l_rate = T.scalar()
 # Build the network:
 print("# Building the network...")
 
-if ARCHITECTURE == "lstm":
-    network, in_pep, in_sh2, in_sh2_mask = \
-        NN_func.build_lstm(n_pep_features=N_PEP_FEATURES, n_sh2_features=N_SH2_FEATURES, n_filters=N_FILTERS,
-                           filter_size=FILTER_SIZE, activation=ACTIVATION, dropout=DROPOUT, n_hid=N_HID,
-                           w_init=W_INIT, n_pep_len=MAX_PEP_SEQ_LEN, separate=SEPARATE)
+if ARCHITECTURE == "cnn":
+    network, in_pep, in_sh2 = \
+        NN_func.build_cnn(n_features=N_FEATURES, n_filters=N_FILTERS, filter_sizes=FILTER_SIZES, activation=ACTIVATION,
+                          dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT)
 
     architecture = np.array([ARCHITECTURE])
-    net_hyper_params = np.array([N_PEP_FEATURES, N_SH2_FEATURES, N_FILTERS, FILTER_SIZE, ACTIVATION, DROPOUT, N_HID, W_INIT])
+    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES, ACTIVATION, DROPOUT, N_HID, W_INIT])
 else:
     sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
     sys.exit(2)
@@ -403,7 +359,7 @@ loss = loss.mean()
 # update:
 params = lasagne.layers.get_all_params(network, trainable=True)
 
-# constrain gradients for LSTM:
+# constrain gradients for CNN:
 grads = T.grad(loss, params)
 scaled_grads = lasagne.updates.total_norm_constraint(grads, max_norm=20)
 
@@ -420,12 +376,8 @@ else:
     sys.exit(2)
 
 # compile training function
-if SEPARATE:
-    train_fn = theano.function([in_pep.input_var, in_sh2.input_var, in_sh2_mask.input_var, sym_target, sym_l_rate],
-                               loss, updates=updates, on_unused_input='warn')
-else:
-    train_fn = theano.function([in_pep_sh2.input_var, in_pep_sh2_mask.input_var, sym_target, sym_l_rate], loss,
-                               updates=updates, on_unused_input='warn')
+train_fn = theano.function([in_pep.input_var, in_sh2.input_var, sym_target, sym_l_rate], loss, updates=updates,
+                           on_unused_input='warn')
 
 
 # VALIDATION FUNCTION ----------------------------------------------------------
@@ -440,12 +392,7 @@ test_loss = test_loss.mean()
 
 
 # compile validation function:
-if SEPARATE:
-    val_fn = theano.function([in_pep.input_var, in_sh2.input_var, in_sh2_mask.input_var, sym_target], test_loss,
-                             on_unused_input='warn')
-else:
-    val_fn = theano.function([in_pep_sh2.input_var, in_pep_sh2_mask.input_var, sym_target], test_loss,
-                             on_unused_input='warn')
+val_fn = theano.function([in_pep.input_var, in_sh2.input_var, sym_target], test_loss, on_unused_input='warn')
 
 # TRAINING LOOP:----------------------------------------------------------------
 start_time = time.time()
@@ -465,30 +412,17 @@ for e in EPOCHS:
     val_batches = 0
     e_start_time = time.time()
 
-    if SEPARATE:
-        # shuffle training examples and iterate through minbatches:
-        for batch in iterate_minibatches_separate(X_pep_train, X_sh2_train, X_train_mask, y_train, BATCH_SIZE):
-            pep, sh2, sh2_mask, targets = batch
-            train_err += train_fn(pep, sh2, sh2_mask, targets.flatten(), LEARNING_RATE)
-            train_batches += 1
+    # shuffle training examples and iterate through minbatches:
+    for batch in iterate_minibatches(X_pep_train, X_sh2_train, y_train, BATCH_SIZE):
+        pep_sh2, pep_sh2_mask, targets = batch
+        train_err += train_fn(pep_sh2, pep_sh2_mask, targets.flatten(), LEARNING_RATE)
+        train_batches += 1
 
-        # predict validation set:
-        for batch in iterate_minibatches_separate(X_pep_val, X_sh2_val, X_val_mask, y_val, BATCH_SIZE):
-            pep, sh2, sh2_mask, targets = batch
-            val_err += val_fn(pep, sh2, sh2_mask, targets.flatten())
-            val_batches += 1
-    else:
-        # shuffle training examples and iterate through minbatches:
-        for batch in iterate_minibatches_combine(X_train, X_train_mask, y_train, BATCH_SIZE):
-            pep_sh2, pep_sh2_mask, targets = batch
-            train_err += train_fn(pep_sh2, pep_sh2_mask, targets.flatten(), LEARNING_RATE)
-            train_batches += 1
-
-        # predict validation set:
-        for batch in iterate_minibatches_combine(X_val, X_val_mask, y_val, BATCH_SIZE):
-            pep_sh2, pep_sh2_mask, targets = batch
-            val_err += val_fn(pep_sh2, pep_sh2_mask, targets.flatten())
-            val_batches += 1
+    # predict validation set:
+    for batch in iterate_minibatches(X_pep_val, X_sh2_val, y_val, BATCH_SIZE):
+        pep_sh2, pep_sh2_mask, targets = batch
+        val_err += val_fn(pep_sh2, pep_sh2_mask, targets.flatten())
+        val_batches += 1
 
     # save model:
     if NO_EARLY_STOP:

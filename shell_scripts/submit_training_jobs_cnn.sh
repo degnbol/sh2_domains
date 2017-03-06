@@ -95,7 +95,7 @@ while read l; do
     epochs="${h_params[9]}"
     batch_size="${h_params[10]}"
     n_filters="${h_params[11]}"
-    filter_size="${h_params[12]}"
+    filter_sizes="${h_params[12]}"
 
     if [ "$arch" != "architecture" ];then
         let count=count+1
@@ -153,7 +153,7 @@ while read l; do
                                 -learning_rate $learning_rate \
                                 -n_hid $n_hid \
                                 -n_filters $n_filters \
-                                -filter_size $filter_size \
+                                -filter_sizes $filter_sizes \
                                 -batch_size $batch_size \
                                 -seed $seed \
                                  >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"

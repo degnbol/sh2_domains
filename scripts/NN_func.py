@@ -16,9 +16,8 @@ import theano
 import theano.tensor as T
 
 import lasagne
-import lasagne.layers.dnn
 
-theano.config.floatX='float32'
+theano.config.floatX = 'float32'
 
 
 def set_activation(activation):
@@ -147,30 +146,36 @@ def build_lstm(n_pep_features, n_sh2_features, n_lstm, activation, dropout, n_hi
 
 
 # define CNN network:-----------------------------------------------------
-def build_cnn(n_pep_features, n_sh2_features, n_filters, filter_size, activation, dropout, n_hid, w_init, n_pep_len):
+def build_cnn(n_features, n_filters, filter_sizes, activation, dropout, n_hid, w_init):
 
     # set activation function:
     nonlin = set_activation(activation)
     # set weight initialization:
     winit = set_w_init(w_init)
     # input layer:
-    l_in_pep = lasagne.layers.InputLayer((None, n_pep_len, n_pep_features))
-    l_in = lasagne.layers.InputLayer((None, None, n_sh2_features))
+    l_in_pep = lasagne.layers.InputLayer((None, n_features, None))
+    l_in_sh2 = lasagne.layers.InputLayer((None, n_features, None))
+    # CNN layers:
+    l_cnn_pep = []
+    l_cnn_sh2 = []
+    l_pool_pep = []
+    l_pool_sh2 = []
+    for filter_size in filter_sizes:
+        l_cnn_pep.append(lasagne.layers.Conv1DLayer(l_in_pep, num_filters=n_filters, filter_size=filter_size,
+                                                    nonlinearity=lasagne.nonlinearities.tanh))
+        l_cnn_sh2.append(lasagne.layers.Conv1DLayer(l_in_sh2, num_filters=n_filters, filter_size=filter_size,
+                                                    nonlinearity=lasagne.nonlinearities.tanh))
+        l_pool_pep.append(lasagne.layers.GlobalPoolLayer(l_cnn_pep, pool_function=T.max))
+        l_pool_sh2.append(lasagne.layers.GlobalPoolLayer(l_cnn_sh2, pool_function=T.max))
 
-    # LSTM layer:
-    l_cnn = lasagne.layers.dnn.Conv3DDNNLayer(l_in, num_filters=n_filters, filter_size=filter_size, W=winit,
-                                              nonlinearity=lasagne.nonlinearities.tanh)
+    print("# l_cnn_pep dimensions: " + str(l_cnn_pep.output_shape))
+    print("# l_cnn_sh2 dimensions: " + str(l_cnn_sh2.output_shape))
+    print("# l_pool_pep dimensions: " + str(l_pool_pep.output_shape))
+    print("# l_pool_sh2 dimensions: " + str(l_pool_sh2.output_shape))
 
-    print("# l_cnn dimensions: " + str(l_cnn.output_shape))
-
-    l_pool = lasagne.layers.dnn.Pool3DDNNLayer(l_cnn)
-
-    print("# l_pool dimensions: " + str(l_pool.output_shape))
-
-    # combine peptide layer with sh2 layer
-    l_concat = lasagne.layers.concat([l_pool, l_in_pep], axis=1)
+    # concat pool layers
+    l_concat = lasagne.layers.concat(l_pool_pep + l_pool_sh2)
     print("# concatenated dimensions: " + str(l_concat.output_shape))
-
     # batch normalization:
     l_concat_bn = lasagne.layers.batch_norm(l_concat)
     # hidden layer:
@@ -182,7 +187,7 @@ def build_cnn(n_pep_features, n_sh2_features, n_filters, filter_size, activation
     # output layer:
     l_out = lasagne.layers.DenseLayer(l_dense_drop, num_units=1, nonlinearity=lasagne.nonlinearities.sigmoid, W=winit)
 
-    return l_out, l_in_pep, l_in
+    return l_out, l_in_pep, l_in_sh2
 
 
 

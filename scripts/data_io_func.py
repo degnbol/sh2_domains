@@ -482,3 +482,30 @@ def pad_pep_sh2_mask_multi_separate(X_pep, X_sh2, max_pep_seq_len, max_sh2_seq_l
     return X_pep_pad, X_sh2_pad, X_mask
 
 
+def pad_seqs_T(X, length):
+    '''
+    Convert a list of matrices into np.ndarray
+
+    parameters:
+        - X : list of np.ndarray
+            List of matrices
+        - length : int
+            Desired sequence length.  Smaller sequences will be padded with 0s,
+            longer will be truncated.
+
+    returns:
+        - X_batch : np.ndarray
+            Tensor of time series matrix batches,
+            shape=(n_batches, n_features, seqlength)
+    '''
+
+    n_seqs = len(X)
+    n_features = X[0].shape[1]
+
+    X_pad = np.zeros((n_seqs, n_features, length), dtype=theano.config.floatX)
+    for i in range(0, len(X)):
+        slen = X[i].shape[0]
+        X_pad[i, :n_features, :slen] = np.swapaxes(X[i], 0, 1)
+    return X_pad
+
+
