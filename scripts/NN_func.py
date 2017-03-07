@@ -165,13 +165,13 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout, n_hid, w
                                                     nonlinearity=lasagne.nonlinearities.tanh))
         l_cnn_sh2.append(lasagne.layers.Conv1DLayer(l_in_sh2, num_filters=n_filters, filter_size=filter_size,
                                                     nonlinearity=lasagne.nonlinearities.tanh))
-        l_pool_pep.append(lasagne.layers.GlobalPoolLayer(l_cnn_pep, pool_function=T.max))
-        l_pool_sh2.append(lasagne.layers.GlobalPoolLayer(l_cnn_sh2, pool_function=T.max))
+        l_pool_pep.append(lasagne.layers.GlobalPoolLayer(l_cnn_pep[len(l_cnn_pep)-1], pool_function=T.max))
+        l_pool_sh2.append(lasagne.layers.GlobalPoolLayer(l_cnn_sh2[len(l_cnn_sh2)-1], pool_function=T.max))
 
-    print("# l_cnn_pep dimensions: " + str(l_cnn_pep.output_shape))
-    print("# l_cnn_sh2 dimensions: " + str(l_cnn_sh2.output_shape))
-    print("# l_pool_pep dimensions: " + str(l_pool_pep.output_shape))
-    print("# l_pool_sh2 dimensions: " + str(l_pool_sh2.output_shape))
+    print("# l_cnn_pep[0] dimensions: " + str(l_cnn_pep[0].output_shape))
+    print("# l_cnn_sh2[0] dimensions: " + str(l_cnn_sh2[0].output_shape))
+    print("# l_pool_pep[0] dimensions: " + str(l_pool_pep[0].output_shape))
+    print("# l_pool_sh2[0] dimensions: " + str(l_pool_sh2[0].output_shape))
 
     # concat pool layers
     l_concat = lasagne.layers.concat(l_pool_pep + l_pool_sh2)

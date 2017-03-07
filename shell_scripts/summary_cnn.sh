@@ -47,10 +47,7 @@ fi
 # count is changing to allow for multiple setting in the same hyper param file on separate lines
 count=0
 
-while read l; do
-    # get parameter values
-    line=(${l//$'\t'/:})
-    IFS=':' read -a h_params <<< "$line"
+while IFS=$'\t' read -r -a h_params; do
 
     nested="${h_params[0]}"
     arch="${h_params[1]}"

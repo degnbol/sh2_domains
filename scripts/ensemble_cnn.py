@@ -201,7 +201,7 @@ for paramfile in ensemble:
 
             N_FEATURES = int(hyper_params[0])
             N_FILTERS = int(hyper_params[1])
-            FILTER_SIZES = int(hyper_params[2])
+            FILTER_SIZES = np.array(hyper_params[2].split(), dtype=int)
             ACTIVATION = hyper_params[3]
             DROPOUT = float(hyper_params[4])
             N_HID = int(hyper_params[5])

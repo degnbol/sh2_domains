@@ -193,7 +193,7 @@ except argparse.ArgumentError:
     sys.exit(2)
 
 try:
-    FILTER_SIZES = tuple(args.filter_sizes)
+    FILTER_SIZES = np.array(args.filter_sizes, dtype=int)
     print("# Filter sizes in CNN: " + str(FILTER_SIZES))
 except argparse.ArgumentError:
     sys.stderr.write("Problem with filter sizes in CNN specification (option -filter_sizes)!\n")
@@ -291,8 +291,8 @@ X_pep_train = data_io_func.pad_seqs_T(X_pep_train, MAX_PEP_SEQ_LEN)
 X_sh2_train = data_io_func.pad_seqs_T(X_sh2_train, MAX_SH2_SEQ_LEN)
 X_pep_val = data_io_func.pad_seqs_T(X_pep_val, MAX_PEP_SEQ_LEN)
 X_sh2_val = data_io_func.pad_seqs_T(X_sh2_val, MAX_SH2_SEQ_LEN)
-assert X_pep_train.shape[2] == X_sh2_train.shape[2] == X_pep_val.shape[2] == X_sh2_val.shape[2]
-N_FEATURES = X_pep_train.shape[2]
+assert X_pep_train.shape[1] == X_sh2_train.shape[1] == X_pep_val.shape[1] == X_sh2_val.shape[1]
+N_FEATURES = X_pep_train.shape[1]
 print("# N_FEATURES: " + str(N_FEATURES))
 
 y_train = data_io_func.pad_seqs(y_train, T_LEN)
@@ -313,7 +313,8 @@ if ARCHITECTURE == "cnn":
                           dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT)
 
     architecture = np.array([ARCHITECTURE])
-    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES, ACTIVATION, DROPOUT, N_HID, W_INIT])
+    FILTER_SIZES_STRING = str(FILTER_SIZES).strip('[]')
+    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES_STRING, ACTIVATION, DROPOUT, N_HID, W_INIT])
 else:
     sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
     sys.exit(2)
