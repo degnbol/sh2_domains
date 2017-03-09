@@ -80,6 +80,8 @@ count=0
 while IFS=$'\t' read -r -a h_params
 do
 
+    echo "count=$count"
+
     nested="${h_params[0]}"
     arch="${h_params[1]}"
     update="${h_params[2]}"
@@ -163,7 +165,7 @@ do
 
                         rm -f $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt
                         rm -f $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt
-                        qsub -W group_list=vaccine -A vaccine -N t.$t.v.$v.$arch.$count.log -e $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt -o $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=50gb,walltime=2:00:00:00 $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                        qsub -W group_list=vaccine -A vaccine -N t.$t.v.$v.$arch.$count.log -e $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt -o $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=40gb,walltime=1:00:00:00 $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
 
                         # wait before submitting next job to give it time to compile:
                         sleep 3
