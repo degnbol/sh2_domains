@@ -72,14 +72,14 @@ count=0
 
 while IFS=$'\t' read -r -a h_params; do
 
-    echo "count=$count"
-
     nested="${h_params[0]}"
     arch="${h_params[1]}"
     data_enc="${h_params[5]}"
 
     if [ "$arch" != "architecture" ]; then
         let count=count+1
+
+        echo "count=$count"
 
         # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.
         # they don't iterate over the same number. This means that 20 models are made in total.
