@@ -28,7 +28,8 @@ parser.add_argument('-data_enc', '--data_encoding', help="Encoding of peptides w
 parser.add_argument('-lr', '--learning_rate', help="Learning rate used for the models")
 parser.add_argument('-n_hid', '--hidden_nodes', help="Number of hidden nodes used")
 parser.add_argument('-n_filters', '--n_filters', help="Number of filters for each CNN layer")
-parser.add_argument('-filter_sizes', '--filter_sizes', help="Sizes of filters")
+parser.add_argument('-filter_sizes', '--filter_sizes', nargs="+", help="Size of the filters in the CNN, default=[3,5,7]",
+                    default=[3, 5, 7])
 parser.add_argument('-transform', '--transformation',
                     help="If the transformation used is specified, the values are transformed back to find correlations")
 parser.add_argument('-b', '--beta', help="For a sigmoid transformation a beta value can be specified, default=1",
