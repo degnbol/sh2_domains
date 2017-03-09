@@ -180,7 +180,7 @@ with open(outfile, 'w') as out:
         # save to file
         out.write(unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' +
                   activation + '\t' + data_encoding + '\t' + learning_rate + '\t' + n_hid + '\t' + n_filters + '\t' +
-                  str(filter_sizes).strip('[]') + '\n')
+                  str(np.array(filter_sizes, dtype=int)).strip('[]') + '\n')
 
 print("# Done!")
 
