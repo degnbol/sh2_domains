@@ -72,6 +72,8 @@ count=0
 
 while IFS=$'\t' read -r -a h_params; do
 
+    echo "count=$count"
+
     nested="${h_params[0]}"
     arch="${h_params[1]}"
     data_enc="${h_params[5]}"
