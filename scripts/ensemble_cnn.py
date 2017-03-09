@@ -157,8 +157,8 @@ X_pep = data_io_func.pad_seqs_T(X_pep, MAX_PEP_SEQ_LEN)
 X_sh2 = data_io_func.pad_seqs_T(X_sh2, MAX_SH2_SEQ_LEN)
 print("# X_pep shape: " + str(X_pep.shape))
 print("# X_sh2 shape: " + str(X_sh2.shape))
-assert X_pep.shape[2] == X_sh2.shape[2]
-N_FEATURES = X_pep.shape[2]
+assert X_pep.shape[1] == X_sh2.shape[1]
+N_FEATURES = X_pep.shape[1]
 print("# N_FEATURES: " + str(N_FEATURES))
 y = data_io_func.pad_seqs(y, T_LEN)
 print("# y shape: " + str(y.shape))
