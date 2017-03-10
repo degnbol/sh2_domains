@@ -165,7 +165,7 @@ do
 
                         rm -f $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt
                         rm -f $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt
-                        qsub -W group_list=vaccine -A vaccine -N t.$t.v.$v.$arch.$count.log -e $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt -o $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=40gb,walltime=2:00:00:00 $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
+                        qsub -W group_list=vaccine -A vaccine -N t.$t.v.$v.$arch.$count.log -e $DIR/logs/error/err.t.$t.v.$v.$arch.$count.txt -o $DIR/logs/out/out.t.$t.v.$v.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=40gb,walltime=4:00:00:00 $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
 
                         # wait before submitting next job to give it time to compile:
                         sleep 3
