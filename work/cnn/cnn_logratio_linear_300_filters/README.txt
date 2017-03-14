@@ -11,6 +11,12 @@ echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t25\t50\t20\t200\t
 echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t25\t50\t20\t300\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
 echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t35\t50\t20\t200\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
 echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t35\t50\t20\t300\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t60\t50\t20\t200\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t60\t50\t20\t300\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t120\t50\t20\t200\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t120\t50\t20\t300\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t200\t50\t20\t200\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t200\t50\t20\t300\t3 5 7" >> work/cnn/cnn_logratio_linear_300_filters/hyper_params.txt
 
 
 
