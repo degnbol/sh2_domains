@@ -59,6 +59,12 @@ parser.add_argument('-max_pep_seq_length', '--max_pep_seq_length',  help="max pe
                     default=20)
 parser.add_argument('-out', '--outfile',  help="file to store output table")
 parser.add_argument('-ensemblelist', '--ensemblelist', nargs='+', help="list of files that are the ensemble models")
+# calling this argument separate is mostly to keep the same name as used for LSTM.
+# The peptide and SH2 domain are kept separate in both cases before concatenation, but if separate is true,
+# the peptide is not run through CNN layers.
+parser.add_argument('-separate', '--separate', action="store_true",
+                    help="Run convolutions on SH2 domain instead of also running convolutions on peptides, default = False", default=False)
+
 args = parser.parse_args()
 
 # get testfile:
@@ -110,6 +116,13 @@ if args.ensemblelist is not None:
 else:
     sys.stderr.write("Please specify data file with hyper parameters and weight files!\n")
     sys.exit(2)
+
+SEPARATE = args.separate
+if SEPARATE:
+    print("# Peptide is encoded and NOT run through CNN layers before being concatenated with SH2 domain.")
+else:
+    print("# Peptide is run through CNN layers just like SH2 domain before they are concatenated.")
+
 
 
 # constant set for batch size. This is because matrices can get too big for the network to handle in one go.
@@ -206,10 +219,14 @@ for paramfile in ensemble:
             DROPOUT = float(hyper_params[4])
             N_HID = int(hyper_params[5])
             W_INIT = hyper_params[6]
+            if SEPARATE:
+                assert hyper_params[7] == 'True'
+            else:
+                assert hyper_params[7] == 'False'
 
             network, in_pep, in_sh2, = NN_func.build_cnn(n_features=N_FEATURES, n_filters=N_FILTERS,
                                                          filter_sizes=FILTER_SIZES, activation=ACTIVATION,
-                                                         dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT)
+                                                         dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
         else:
             sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
             sys.exit(2)

@@ -75,6 +75,7 @@ while IFS=$'\t' read -r -a h_params; do
     nested="${h_params[0]}"
     arch="${h_params[1]}"
     data_enc="${h_params[5]}"
+    separate="${h_params[13]}"
 
     if [ "$arch" != "architecture" ]; then
         let count=count+1
@@ -116,6 +117,10 @@ while IFS=$'\t' read -r -a h_params; do
                         cmd="$cmd $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz"
                     fi
                 done
+            fi
+
+            if [ "$separate" == "yes" ]; then
+                cmd="$cmd -separate"
             fi
 
             rm -f $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh

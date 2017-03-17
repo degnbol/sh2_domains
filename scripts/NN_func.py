@@ -146,7 +146,7 @@ def build_lstm(n_pep_features, n_sh2_features, n_lstm, activation, dropout, n_hi
 
 
 # define CNN network:-----------------------------------------------------
-def build_cnn(n_features, n_filters, filter_sizes, activation, dropout, n_hid, w_init):
+def build_cnn(n_features, n_filters, filter_sizes, activation, dropout, n_hid, w_init, separate):
 
     # set activation function:
     nonlin = set_activation(activation)
@@ -156,25 +156,35 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout, n_hid, w
     l_in_pep = lasagne.layers.InputLayer((None, n_features, None))
     l_in_sh2 = lasagne.layers.InputLayer((None, n_features, None))
     # CNN layers:
-    l_cnn_pep = []
+    if not separate:
+        l_cnn_pep = []
+        l_pool_pep = []
     l_cnn_sh2 = []
-    l_pool_pep = []
     l_pool_sh2 = []
     for filter_size in filter_sizes:
-        l_cnn_pep.append(lasagne.layers.Conv1DLayer(l_in_pep, num_filters=n_filters, filter_size=filter_size,
-                                                    nonlinearity=lasagne.nonlinearities.tanh))
+        if not separate:
+            l_cnn_pep.append(lasagne.layers.Conv1DLayer(l_in_pep, num_filters=n_filters, filter_size=filter_size,
+                                                        nonlinearity=lasagne.nonlinearities.tanh))
+            l_pool_pep.append(lasagne.layers.GlobalPoolLayer(l_cnn_pep[len(l_cnn_pep)-1], pool_function=T.max))
         l_cnn_sh2.append(lasagne.layers.Conv1DLayer(l_in_sh2, num_filters=n_filters, filter_size=filter_size,
                                                     nonlinearity=lasagne.nonlinearities.tanh))
-        l_pool_pep.append(lasagne.layers.GlobalPoolLayer(l_cnn_pep[len(l_cnn_pep)-1], pool_function=T.max))
         l_pool_sh2.append(lasagne.layers.GlobalPoolLayer(l_cnn_sh2[len(l_cnn_sh2)-1], pool_function=T.max))
 
-    print("# l_cnn_pep[0] dimensions: " + str(l_cnn_pep[0].output_shape))
+    if not separate:
+        print("# l_cnn_pep[0] dimensions: " + str(l_cnn_pep[0].output_shape))
+        print("# l_pool_pep[0] dimensions: " + str(l_pool_pep[0].output_shape))
     print("# l_cnn_sh2[0] dimensions: " + str(l_cnn_sh2[0].output_shape))
-    print("# l_pool_pep[0] dimensions: " + str(l_pool_pep[0].output_shape))
     print("# l_pool_sh2[0] dimensions: " + str(l_pool_sh2[0].output_shape))
 
     # concat pool layers
-    l_concat = lasagne.layers.concat(l_pool_pep + l_pool_sh2)
+    if separate:
+        l_flat_pep = lasagne.layers.flatten(l_in_pep)
+        print("# l_flat_pep dimensions: " + str(l_flat_pep.output_shape))
+        # append peptide layer to the CNN layers. l_pool_sh2 is NOT a perfectly descriptive name anymore.
+        l_pool_sh2.append(l_flat_pep)
+        l_concat = lasagne.layers.concat(l_pool_sh2)
+    else:
+        l_concat = lasagne.layers.concat(l_pool_pep + l_pool_sh2)
     print("# concatenated dimensions: " + str(l_concat.output_shape))
     # batch normalization:
     l_concat_bn = lasagne.layers.batch_norm(l_concat)

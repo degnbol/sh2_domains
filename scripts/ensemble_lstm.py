@@ -239,34 +239,17 @@ for paramfile in ensemble:
 
             print("# Building new lstm network")
 
-            # temp change because different configurations of hyper params have been used
-            if len(hyper_params) == 7:
-                N_PEP_FEATURES = int(hyper_params[0])
-                N_SH2_FEATURES = int(hyper_params[0])
-                N_LSTM = int(hyper_params[1])
-                ACTIVATION = hyper_params[2]
-                DROPOUT = float(hyper_params[3])
-                N_HID = int(hyper_params[4])
-                W_INIT = hyper_params[5]
-                if SEPARATE:
-                    assert hyper_params[6] == 'True'
-                else:
-                    assert hyper_params[6] == 'False'
-            elif len(hyper_params) == 8:
-                N_PEP_FEATURES = int(hyper_params[0])
-                N_SH2_FEATURES = int(hyper_params[1])
-                N_LSTM = int(hyper_params[2])
-                ACTIVATION = hyper_params[3]
-                DROPOUT = float(hyper_params[4])
-                N_HID = int(hyper_params[5])
-                W_INIT = hyper_params[6]
-                if SEPARATE:
-                    assert hyper_params[7] == 'True'
-                else:
-                    assert hyper_params[7] == 'False'
+            N_PEP_FEATURES = int(hyper_params[0])
+            N_SH2_FEATURES = int(hyper_params[1])
+            N_LSTM = int(hyper_params[2])
+            ACTIVATION = hyper_params[3]
+            DROPOUT = float(hyper_params[4])
+            N_HID = int(hyper_params[5])
+            W_INIT = hyper_params[6]
+            if SEPARATE:
+                assert hyper_params[7] == 'True'
             else:
-                sys.stderr.write("Bad hyper param configuration used!\n")
-                sys.exit(2)
+                assert hyper_params[7] == 'False'
 
             if SEPARATE:
                 network, in_pep, in_sh2, in_sh2_mask = \

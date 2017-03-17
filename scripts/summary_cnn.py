@@ -34,6 +34,11 @@ parser.add_argument('-transform', '--transformation',
                     help="If the transformation used is specified, the values are transformed back to find correlations")
 parser.add_argument('-b', '--beta', help="For a sigmoid transformation a beta value can be specified, default=1",
                     default=1)
+# calling this argument separate is mostly to keep the same name as used for LSTM.
+# The peptide and SH2 domain are kept separate in both cases before concatenation, but if separate is true,
+# the peptide is not run through CNN layers.
+parser.add_argument('-separate', '--separate',
+                    help="Run convolutions on SH2 domain instead of also running convolutions on peptides, a string yes or no")
 args = parser.parse_args()
 
 if args.prediction_file is not None:
@@ -91,6 +96,12 @@ else:
     sys.stderr.write("Please specify filter sizes!\n")
     sys.exit(2)
 
+if args.separate is not None:
+    separate = args.separate
+else:
+    sys.stderr.write("Please specify separate!\n")
+    sys.exit(2)
+
 # get transformation and possibly beta
 if args.transformation is not None:
     if args.transformation == 'sigmoid':
@@ -130,7 +141,7 @@ def inverse_sigmoid(target, beta):
 # open file
 with open(outfile, 'w') as out:
     # write header
-    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\n")
+    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\n")
 
     # collect data from file
     domains = []
@@ -180,7 +191,7 @@ with open(outfile, 'w') as out:
         # save to file
         out.write(unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' +
                   activation + '\t' + data_encoding + '\t' + learning_rate + '\t' + n_hid + '\t' + n_filters + '\t' +
-                  str(np.array(filter_sizes, dtype=int)).strip('[]') + '\n')
+                  str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\n')
 
 print("# Done!")
 

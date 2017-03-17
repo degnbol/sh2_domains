@@ -80,6 +80,11 @@ parser.add_argument('-no_early_stop', '--no_early_stop', action="store_true",
                     help="Turn off early stopping, default = False", default=False)
 parser.add_argument('-continue_training', '--continue_training', action="store_true",
                     help="Continue training, default = False", default=False)
+# calling this argument separate is mostly to keep the same name as used for LSTM.
+# The peptide and SH2 domain are kept separate in both cases before concatenation, but if separate is true,
+# the peptide is not run through CNN layers.
+parser.add_argument('-separate', '--separate', action="store_true",
+                    help="Run convolutions on SH2 domain instead of also running convolutions on peptides, default = False", default=False)
 args = parser.parse_args()
 
 
@@ -239,6 +244,13 @@ if CONTINUE:
 else:
     print("# New training (NOT continuing old training)")
 
+SEPARATE = args.separate
+if SEPARATE:
+    print("# Peptide is encoded and NOT run through CNN layers before being concatenated with SH2 domain.")
+else:
+    print("# Peptide is run through CNN layers just like SH2 domain before they are concatenated.")
+
+
 ################################################################################
 #  MAIN
 ################################################################################
@@ -310,11 +322,11 @@ print("# Building the network...")
 if ARCHITECTURE == "cnn":
     network, in_pep, in_sh2 = \
         NN_func.build_cnn(n_features=N_FEATURES, n_filters=N_FILTERS, filter_sizes=FILTER_SIZES, activation=ACTIVATION,
-                          dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT)
+                          dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
 
     architecture = np.array([ARCHITECTURE])
     FILTER_SIZES_STRING = str(FILTER_SIZES).strip('[]')
-    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES_STRING, ACTIVATION, DROPOUT, N_HID, W_INIT])
+    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES_STRING, ACTIVATION, DROPOUT, N_HID, W_INIT, SEPARATE])
 else:
     sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
     sys.exit(2)

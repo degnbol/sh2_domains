@@ -93,6 +93,7 @@ do
     batch_size="${h_params[10]}"
     n_filters="${h_params[11]}"
     filter_sizes="${h_params[12]}"
+    separate="${h_params[13]}"
 
     if [ "$arch" != "architecture" ];then
         let count=count+1
@@ -154,8 +155,13 @@ do
                                 -n_filters $n_filters \
                                 -filter_sizes $filter_sizes \
                                 -batch_size $batch_size \
-                                -seed $seed \
-                                 >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
+                                -seed $seed"
+
+                        if [ "$separate" == "yes" ]; then
+                            cmd="$cmd -separate"
+                        fi
+
+                        cmd="$cmd  >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
 
                         rm -f $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
                         echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
