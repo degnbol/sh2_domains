@@ -146,7 +146,7 @@ def build_lstm(n_pep_features, n_sh2_features, n_lstm, activation, dropout, n_hi
 
 
 # define CNN network:-----------------------------------------------------
-def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_cnn, dropout_dense, n_hid, w_init, separate):
+def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_dense, dropout_cnn, n_hid, w_init, separate):
 
     # set activation function:
     nonlin = set_activation(activation)
@@ -193,7 +193,7 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_cnn, drop
     if separate:
         l_flat_pep = lasagne.layers.flatten(l_in_pep)
         print("# l_flat_pep dimensions: " + str(l_flat_pep.output_shape))
-        # append peptide layer to the CNN layers. l_pool_sh2 is NOT a perfectly descriptive name anymore.
+        # append peptide layer to the CNN layers. l_drop_sh2 is NOT a perfectly descriptive name anymore.
         l_drop_sh2.append(l_flat_pep)
         l_concat = lasagne.layers.concat(l_drop_sh2)
     else:
