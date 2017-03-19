@@ -191,8 +191,7 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_dense, dr
 
     # concat pool layers
     if separate:
-        l_flat_pep = lasagne.layers.flatten(l_in_pep)
-        print("# l_flat_pep dimensions: " + str(l_flat_pep.output_shape))
+        l_flat_pep = lasagne.layers.FlattenLayer(l_in_pep, outdim=2)
         # append peptide layer to the CNN layers. l_drop_sh2 is NOT a perfectly descriptive name anymore.
         l_drop_sh2.append(l_flat_pep)
         l_concat = lasagne.layers.concat(l_drop_sh2)
