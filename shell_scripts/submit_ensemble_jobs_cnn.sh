@@ -75,7 +75,7 @@ while IFS=$'\t' read -r -a h_params; do
     nested="${h_params[0]}"
     arch="${h_params[1]}"
     data_enc="${h_params[5]}"
-    separate="${h_params[13]}"
+    separate="${h_params[14]}"
 
     if [ "$arch" != "architecture" ]; then
         let count=count+1

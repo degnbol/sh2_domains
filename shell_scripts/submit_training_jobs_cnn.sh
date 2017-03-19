@@ -86,14 +86,15 @@ do
     activation="${h_params[3]}"
     winit="${h_params[4]}"
     data_enc="${h_params[5]}"
-    dropout="${h_params[6]}"
-    learning_rate="${h_params[7]}"
-    n_hid="${h_params[8]}"
-    epochs="${h_params[9]}"
-    batch_size="${h_params[10]}"
-    n_filters="${h_params[11]}"
-    filter_sizes="${h_params[12]}"
-    separate="${h_params[13]}"
+    dropout_dense="${h_params[6]}"
+    dropout_cnn="${h_params[7]}"
+    learning_rate="${h_params[8]}"
+    n_hid="${h_params[9]}"
+    epochs="${h_params[10]}"
+    batch_size="${h_params[11]}"
+    n_filters="${h_params[12]}"
+    filter_sizes="${h_params[13]}"
+    separate="${h_params[14]}"
 
     if [ "$arch" != "architecture" ];then
         let count=count+1
@@ -149,7 +150,8 @@ do
                                 -update $update \
                                 -activation $activation \
                                 -w_init $winit \
-                                -dropout $dropout \
+                                -dropout_dense $dropout_dense \
+                                -dropout_cnn $dropout_cnn \
                                 -learning_rate $learning_rate \
                                 -n_hid $n_hid \
                                 -n_filters $n_filters \

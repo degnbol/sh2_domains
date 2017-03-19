@@ -146,7 +146,7 @@ def build_lstm(n_pep_features, n_sh2_features, n_lstm, activation, dropout, n_hi
 
 
 # define CNN network:-----------------------------------------------------
-def build_cnn(n_features, n_filters, filter_sizes, activation, dropout, n_hid, w_init, separate):
+def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_cnn, dropout_dense, n_hid, w_init, separate):
 
     # set activation function:
     nonlin = set_activation(activation)
@@ -155,36 +155,49 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout, n_hid, w
     # input layer:
     l_in_pep = lasagne.layers.InputLayer((None, n_features, None))
     l_in_sh2 = lasagne.layers.InputLayer((None, n_features, None))
+
     # CNN layers:
     if not separate:
         l_cnn_pep = []
         l_pool_pep = []
+        l_drop_pep = []
     l_cnn_sh2 = []
     l_pool_sh2 = []
+    l_drop_sh2 = []
     for filter_size in filter_sizes:
         if not separate:
+            # add a CNN layer to peptide:
             l_cnn_pep.append(lasagne.layers.Conv1DLayer(l_in_pep, num_filters=n_filters, filter_size=filter_size,
                                                         nonlinearity=lasagne.nonlinearities.tanh))
+            # add a max pool layer to peptide:
             l_pool_pep.append(lasagne.layers.GlobalPoolLayer(l_cnn_pep[len(l_cnn_pep)-1], pool_function=T.max))
+            # add a dropout layer to peptide:
+            l_drop_pep.append(lasagne.layers.DropoutLayer(l_pool_pep[len(l_pool_pep)-1], p=dropout_cnn))
+        # add a CNN layer to SH2:
         l_cnn_sh2.append(lasagne.layers.Conv1DLayer(l_in_sh2, num_filters=n_filters, filter_size=filter_size,
                                                     nonlinearity=lasagne.nonlinearities.tanh))
+        # add a max pool layer to SH2:
         l_pool_sh2.append(lasagne.layers.GlobalPoolLayer(l_cnn_sh2[len(l_cnn_sh2)-1], pool_function=T.max))
+        # add a dropout layer to SH2:
+        l_drop_sh2.append(lasagne.layers.DropoutLayer(l_pool_sh2[len(l_pool_sh2)-1], p=dropout_cnn))
 
     if not separate:
         print("# l_cnn_pep[0] dimensions: " + str(l_cnn_pep[0].output_shape))
         print("# l_pool_pep[0] dimensions: " + str(l_pool_pep[0].output_shape))
+        print("# l_drop_pep[0] dimensions: " + str(l_drop_pep[0].output_shape))
     print("# l_cnn_sh2[0] dimensions: " + str(l_cnn_sh2[0].output_shape))
     print("# l_pool_sh2[0] dimensions: " + str(l_pool_sh2[0].output_shape))
+    print("# l_drop_sh2[0] dimensions: " + str(l_drop_sh2[0].output_shape))
 
     # concat pool layers
     if separate:
         l_flat_pep = lasagne.layers.flatten(l_in_pep)
         print("# l_flat_pep dimensions: " + str(l_flat_pep.output_shape))
         # append peptide layer to the CNN layers. l_pool_sh2 is NOT a perfectly descriptive name anymore.
-        l_pool_sh2.append(l_flat_pep)
-        l_concat = lasagne.layers.concat(l_pool_sh2)
+        l_drop_sh2.append(l_flat_pep)
+        l_concat = lasagne.layers.concat(l_drop_sh2)
     else:
-        l_concat = lasagne.layers.concat(l_pool_pep + l_pool_sh2)
+        l_concat = lasagne.layers.concat(l_drop_pep + l_drop_sh2)
     print("# concatenated dimensions: " + str(l_concat.output_shape))
     # batch normalization:
     l_concat_bn = lasagne.layers.batch_norm(l_concat)
@@ -193,7 +206,7 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout, n_hid, w
     # batch normalization:
     l_dense_bn = lasagne.layers.batch_norm(l_dense)
     # add a dropout layer:
-    l_dense_drop = lasagne.layers.DropoutLayer(l_dense_bn, p=dropout)
+    l_dense_drop = lasagne.layers.DropoutLayer(l_dense_bn, p=dropout_dense)
     # output layer:
     l_out = lasagne.layers.DenseLayer(l_dense_drop, num_units=1, nonlinearity=lasagne.nonlinearities.sigmoid, W=winit)
 

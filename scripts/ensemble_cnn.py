@@ -216,17 +216,18 @@ for paramfile in ensemble:
             N_FILTERS = int(hyper_params[1])
             FILTER_SIZES = np.array(hyper_params[2].split(), dtype=int)
             ACTIVATION = hyper_params[3]
-            DROPOUT = float(hyper_params[4])
-            N_HID = int(hyper_params[5])
-            W_INIT = hyper_params[6]
+            DROPOUT_DENSE = float(hyper_params[4])
+            DROPOUT_CNN = float(hyper_params[5])
+            N_HID = int(hyper_params[6])
+            W_INIT = hyper_params[7]
             if SEPARATE:
-                assert hyper_params[7] == 'True'
+                assert hyper_params[8] == 'True'
             else:
-                assert hyper_params[7] == 'False'
+                assert hyper_params[8] == 'False'
 
-            network, in_pep, in_sh2, = NN_func.build_cnn(n_features=N_FEATURES, n_filters=N_FILTERS,
-                                                         filter_sizes=FILTER_SIZES, activation=ACTIVATION,
-                                                         dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
+            network, in_pep, in_sh2, =\
+                NN_func.build_cnn(n_features=N_FEATURES, n_filters=N_FILTERS, filter_sizes=FILTER_SIZES, activation=ACTIVATION,
+                                  dropout_dense=DROPOUT_DENSE, dropout_cnn=DROPOUT_CNN, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
         else:
             sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
             sys.exit(2)

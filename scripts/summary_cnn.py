@@ -25,6 +25,8 @@ parser.add_argument('-out', '--outfile',  help="File to store output table")
 parser.add_argument('-update', '--update', help="Weight update function used")
 parser.add_argument('-activation', '--activation', help="Activation function used in each node")
 parser.add_argument('-data_enc', '--data_encoding', help="Encoding of peptides with either sparse or BLOSUM")
+parser.add_argument('-dropout_dense', '--dropout_dense',  help="Dropout after dense layer (0-0.99 corresponding to 0-99%)")
+parser.add_argument('-dropout_cnn', '--dropout_cnn',  help="Dropout after CNN layers (0-0.99 corresponding to 0-99%)")
 parser.add_argument('-lr', '--learning_rate', help="Learning rate used for the models")
 parser.add_argument('-n_hid', '--hidden_nodes', help="Number of hidden nodes used")
 parser.add_argument('-n_filters', '--n_filters', help="Number of filters for each CNN layer")
@@ -70,6 +72,18 @@ if args.data_encoding is not None:
     data_encoding = args.data_encoding
 else:
     sys.stderr.write("Please specify data encoding!\n")
+    sys.exit(2)
+
+if args.dropout_dense is not None:
+    dropout_dense = args.dropout_dense
+else:
+    sys.stderr.write("Please specify dropout dense!\n")
+    sys.exit(2)
+
+if args.dropout_cnn is not None:
+    dropout_cnn = args.dropout_cnn
+else:
+    sys.stderr.write("Please specify dropout cnn!\n")
     sys.exit(2)
 
 if args.learning_rate is not None:
@@ -141,7 +155,7 @@ def inverse_sigmoid(target, beta):
 # open file
 with open(outfile, 'w') as out:
     # write header
-    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\n")
+    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\n")
 
     # collect data from file
     domains = []
@@ -189,9 +203,10 @@ with open(outfile, 'w') as out:
         auc = roc_auc_score(y_binary.flatten(), pred_sub.flatten())
 
         # save to file
-        out.write(unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' +
-                  activation + '\t' + data_encoding + '\t' + learning_rate + '\t' + n_hid + '\t' + n_filters + '\t' +
-                  str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\n')
+        out.write(
+            unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' + activation + '\t' +
+            data_encoding + '\t' + dropout_dense + '\t' + dropout_cnn + '\t' + learning_rate + '\t' + n_hid + '\t' +
+            n_filters + '\t' + str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\n')
 
 print("# Done!")
 

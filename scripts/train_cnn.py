@@ -64,7 +64,8 @@ parser.add_argument('-epochs', '--epochs',  help="Number of training epochs, def
 parser.add_argument('-learning_rate', '--learning_rate',  help="Learning rate, default = 0.01", default=0.01)
 parser.add_argument('-update', '--update',  help="Method for weight update, default = sgd", default="sgd")
 parser.add_argument('-activation', '--activation',  help="Activation function, default = sigmoid", default="sigmoid")
-parser.add_argument('-dropout', '--dropout',  help="Dropout (0-0.99 corresponding to 0-99%), default = 0", default=0)
+parser.add_argument('-dropout_dense', '--dropout_dense',  help="Dropout after dense layer (0-0.99 corresponding to 0-99%), default = 0", default=0)
+parser.add_argument('-dropout_cnn', '--dropout_cnn',  help="Dropout after CNN layers (0-0.99 corresponding to 0-99%), default = 0", default=0)
 parser.add_argument('-n_hid', '--n_hid',  help="Size of 1st hidden layer, default = 60", default=60)
 parser.add_argument('-n_filters', '--n_filters',  help="Number of filters used in the CNN, default = 20", default=20)
 parser.add_argument('-filter_sizes', '--filter_sizes', nargs="+", help="Size of the filters in the CNN, default=[3,5,7]",
@@ -176,10 +177,17 @@ except argparse.ArgumentError:
     sys.exit(2)
 
 try:
-    DROPOUT = float(args.dropout)
-    print("# dropout: " + str(DROPOUT))
+    DROPOUT_DENSE = float(args.dropout_dense)
+    print("# dropout dense: " + str(DROPOUT_DENSE))
 except argparse.ArgumentError:
-    sys.stderr.write("Problem with dropout specification (option -dropout)!\n")
+    sys.stderr.write("Problem with dropout dense specification (option -dropout)!\n")
+    sys.exit(2)
+
+try:
+    DROPOUT_CNN = float(args.dropout_cnn)
+    print("# dropout: " + str(DROPOUT_CNN))
+except argparse.ArgumentError:
+    sys.stderr.write("Problem with dropout CNN specification (option -dropout)!\n")
     sys.exit(2)
 
 try:
@@ -322,11 +330,11 @@ print("# Building the network...")
 if ARCHITECTURE == "cnn":
     network, in_pep, in_sh2 = \
         NN_func.build_cnn(n_features=N_FEATURES, n_filters=N_FILTERS, filter_sizes=FILTER_SIZES, activation=ACTIVATION,
-                          dropout=DROPOUT, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
+                          dropout_dense=DROPOUT_DENSE, dropout_cnn=DROPOUT_CNN, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
 
     architecture = np.array([ARCHITECTURE])
     FILTER_SIZES_STRING = str(FILTER_SIZES).strip('[]')
-    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES_STRING, ACTIVATION, DROPOUT, N_HID, W_INIT, SEPARATE])
+    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES_STRING, ACTIVATION, DROPOUT_DENSE, DROPOUT_CNN, N_HID, W_INIT, SEPARATE])
 else:
     sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
     sys.exit(2)

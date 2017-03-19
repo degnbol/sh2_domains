@@ -54,11 +54,13 @@ while IFS=$'\t' read -r -a h_params; do
     update="${h_params[2]}"
     activation="${h_params[3]}"
     data_enc="${h_params[5]}"
-    learning_rate="${h_params[7]}"
-    n_hid="${h_params[8]}"
-    n_filters="${h_params[11]}"
-    filter_sizes="${h_params[12]}"
-    separate="${h_params[13]}"
+    dropout_dense="${h_params[6]}"
+    dropout_cnn="${h_params[7]}"
+    learning_rate="${h_params[8]}"
+    n_hid="${h_params[9]}"
+    n_filters="${h_params[12]}"
+    filter_sizes="${h_params[13]}"
+    separate="${h_params[14]}"
 
     if [ "$arch" != "architecture" ];then
 
@@ -86,6 +88,8 @@ while IFS=$'\t' read -r -a h_params; do
                 -update $update \
                 -activation $activation \
                 -data_enc $data_enc \
+                -dropout_dense $dropout_dense \
+                -dropout_cnn $dropout_cnn \
                 -lr $learning_rate \
                 -n_hid $n_hid \
                 -n_filters $n_filters \
