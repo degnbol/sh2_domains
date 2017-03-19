@@ -153,7 +153,7 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_dense, dr
     # set weight initialization:
     winit = set_w_init(w_init)
     # input layer:
-    l_in_pep = lasagne.layers.InputLayer((None, n_features, None))
+    l_in_pep = lasagne.layers.InputLayer((None, n_features, 13))
     l_in_sh2 = lasagne.layers.InputLayer((None, n_features, None))
 
     # CNN layers:
@@ -181,7 +181,6 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_dense, dr
         l_drop_sh2.append(lasagne.layers.DropoutLayer(l_cnn_sh2[len(l_cnn_sh2)-1], p=dropout_cnn))
         # add a max pool layer to SH2:
         l_pool_sh2.append(lasagne.layers.GlobalPoolLayer(l_drop_sh2[len(l_drop_sh2)-1], pool_function=T.max))
-
 
     if not separate:
         print("# l_cnn_pep[0] dimensions: " + str(l_cnn_pep[0].output_shape))
