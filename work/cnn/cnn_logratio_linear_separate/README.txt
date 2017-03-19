@@ -4,31 +4,47 @@
 
 # prepare hyper parameter file:
 
-echo -e "nested\tarchitecture\tupdate\tactivation\tweight_init\tdata_encoding\tdropout\tlearning_rate\tn_hidden\tepochs\tbatch_size\tn_filters\tfilter_sizes\tseparate" > work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t300\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t300\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t300\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t300\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t400\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t400\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t400\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t400\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0001\t300\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0001\t300\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0001\t300\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0001\t300\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0001\t400\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0001\t400\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0001\t400\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0001\t400\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0001\t300\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0001\t300\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0001\t300\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0001\t300\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0001\t400\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0001\t400\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0001\t400\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0001\t400\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "nested\tarchitecture\tupdate\tactivation\tweight_init\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\tn_hidden\tepochs\tbatch_size\tn_filters\tfilter_sizes\tseparate" > work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0\t0.0001\t300\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0\t0.0001\t300\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0\t0.0001\t300\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0\t0.0001\t300\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0\t0.0001\t400\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0\t0.0001\t400\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0\t0.0001\t400\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.0\t0.0001\t400\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0\t0.0001\t300\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0\t0.0001\t300\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0\t0.0001\t300\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0\t0.0001\t300\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0\t0.0001\t400\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0\t0.0001\t400\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0\t0.0001\t400\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.2\t0.0\t0.0001\t400\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0\t0.0001\t300\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0\t0.0001\t300\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0\t0.0001\t300\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0\t0.0001\t300\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0\t0.0001\t400\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0\t0.0001\t400\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0\t0.0001\t400\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.4\t0.0\t0.0001\t400\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.2\t0.0001\t300\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.2\t0.0001\t300\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.2\t0.0001\t300\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.2\t0.0001\t300\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.2\t0.0001\t400\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.2\t0.0001\t400\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.2\t0.0001\t400\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.2\t0.0001\t400\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.4\t0.0001\t300\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.4\t0.0001\t300\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.4\t0.0001\t300\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.4\t0.0001\t300\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.4\t0.0001\t400\t50\t20\t250\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.4\t0.0001\t400\t50\t20\t250\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.4\t0.0001\t400\t50\t20\t350\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.0\t0.4\t0.0001\t400\t50\t20\t350\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_separate/hyper_params.txt
 
 
 
