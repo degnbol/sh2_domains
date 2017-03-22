@@ -36,6 +36,16 @@ else
     script=$4
 fi
 
+echo "Args: " $5
+if [ -z "$5" ]; then
+    echo "Starting count set as 1."
+    count=0
+else
+    echo "Starting with the training in the file specified as number $5"
+    count=$5
+    let count=count-1
+fi
+
 if [ ! -f $DIR/hyper_params.txt ]; then
     echo "hyper_params.txt not found in working directory!"
     exit
@@ -74,9 +84,6 @@ fi
 seed=0
 CVfolds="0 1 2 3 4"
 
-# count is changing to allow for multiple setting in the same hyper param file on separate lines
-count=0
-
 while IFS=$'\t' read -r -a h_params
 do
 
@@ -97,8 +104,9 @@ do
     separate="${h_params[14]}"
 
     if [ "$arch" != "architecture" ];then
-        let count=count+1
 
+        let count=count+1
+        # count is changing to allow for multiple setting in the same hyper param file on separate lines
         echo "count=$count"
 
         # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.
