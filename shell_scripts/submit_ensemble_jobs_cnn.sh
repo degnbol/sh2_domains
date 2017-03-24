@@ -131,7 +131,7 @@ while IFS=$'\t' read -r -a h_params; do
 
             rm -f $DIR/logs/error/ens_err.t.$t.$arch.$count.txt
             rm -f $DIR/logs/out/ens_out.t.$t.$arch.$count.txt
-            qsub -W group_list=vaccine -A vaccine -N ensemble.t.$t.$arch.$count.log -e $DIR/logs/error/ens_err.t.$t.$arch.$count.txt -o $DIR/logs/out/ens_out.t.$t.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=20gb,walltime=3:00:00 $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
+            qsub -W group_list=vaccine -A vaccine -N ensemble.t.$t.$arch.$count.log -e $DIR/logs/error/ens_err.t.$t.$arch.$count.txt -o $DIR/logs/out/ens_out.t.$t.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=3:00:00 $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
             # wait before submitting next job to give it time to compile:
             sleep 3
         done
