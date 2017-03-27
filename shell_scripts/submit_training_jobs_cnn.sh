@@ -104,6 +104,7 @@ do
     n_filters="${h_params[12]}"
     filter_sizes="${h_params[13]}"
     separate="${h_params[14]}"
+    loo="${h_params[15]}"
 
     if [ "$arch" != "architecture" ];then
 
@@ -168,7 +169,8 @@ do
                                     -n_filters $n_filters \
                                     -filter_sizes $filter_sizes \
                                     -batch_size $batch_size \
-                                    -seed $seed"
+                                    -seed $seed \
+                                    -loo $loo"
 
                             if [ "$separate" == "yes" ]; then
                                 cmd="$cmd -separate"

@@ -59,7 +59,7 @@ def read_sh2_seq(filename):
         - filename : file containing SH2 sequences
 
     returns:
-        - sh2 : dictionnary sh2 -> AA sequence (as string)
+        - sh2 : dictionary sh2 -> AA sequence (as string)
     '''
     # read SH2 sequence:
     file = open(filename, 'r')
@@ -77,13 +77,14 @@ def read_sh2_seq(filename):
     return sh2
 
 
-def enc_sparse_pep_sh2(filename, sh2_dict):
+def enc_sparse_pep_sh2(filename, sh2_dict, sh2_ignore):
     '''
     sparse encoding of peptide, save target values
 
     parameters:
         - filename : file with AA seq of peptide, target and name of SH2 domain
         - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for
+        - sh2_ignore : sh2 domain to ignore in leave-one-out training. use None to not use this parameter
     returns:
         - peptides : list of np.ndarrays containing encoded peptide sequences
         - targets : list of np.ndarrays containing targets (log transformed IC 50 values)
@@ -117,6 +118,9 @@ def enc_sparse_pep_sh2(filename, sh2_dict):
         if is_dict:
             # only add peptide and target values for SH2 domains specified which are found in the dictionary
             if domain not in sh2_dict:
+                continue
+            # ignore the sh2_ignore
+            if sh2_ignore is not None and domain == sh2_ignore:
                 continue
         else:
             # only add peptide and target values for the rows for this specific SH2 domain
@@ -167,13 +171,14 @@ def enc_sparse_pep_sh2(filename, sh2_dict):
         return peptides, targets
 
 
-def enc_blosum_pep_sh2(filename, sh2_dict, blosum):
+def enc_blosum_pep_sh2(filename, sh2_dict, sh2_ignore, blosum):
     '''
     blosum encoding of peptide and SH2, save target values
 
     parameters:
         - filename : file with AA seq of peptide, target and name of SH2 domains
         - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for
+        - sh2_ignore : sh2 domain to ignore in leave-one-out training. use None to not use this parameter
         - blosum : dictionnary: key= AA, value= blosum encoding
     returns:
         - peptides : list of np.ndarrays containing encoded peptide sequences
@@ -198,6 +203,9 @@ def enc_blosum_pep_sh2(filename, sh2_dict, blosum):
         if is_dict:
             # only add peptide and target values for SH2 domains specified which are found in the dictionary
             if domain not in sh2_dict:
+                continue
+            # ignore the sh2_ignore
+            if sh2_ignore is not None and domain == sh2_ignore:
                 continue
         else:
             # only add peptide and target values for the rows for this specific SH2 domain

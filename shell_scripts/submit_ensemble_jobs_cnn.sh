@@ -76,6 +76,7 @@ while IFS=$'\t' read -r -a h_params; do
     arch="${h_params[1]}"
     data_enc="${h_params[5]}"
     separate="${h_params[14]}"
+    loo="${h_params[15]}"
 
     if [ "$arch" != "architecture" ]; then
         let count=count+1
@@ -105,6 +106,7 @@ while IFS=$'\t' read -r -a h_params; do
                     -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                     -max_pep_seq_length -1 \
                     -out $DIR/test/t.$t.$arch.$count.txt \
+                    -loo $loo \
                     -ensemblelist"
 
             # add all models for the ensemble one by one to the nargs argument

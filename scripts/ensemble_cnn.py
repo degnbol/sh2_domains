@@ -64,7 +64,7 @@ parser.add_argument('-ensemblelist', '--ensemblelist', nargs='+', help="list of 
 # the peptide is not run through CNN layers.
 parser.add_argument('-separate', '--separate', action="store_true",
                     help="Run convolutions on SH2 domain instead of also running convolutions on peptides, default = False", default=False)
-
+parser.add_argument('-loo', '--leaveoneout', help="SH2 domain name for domain to leave out of training.", default=None)
 args = parser.parse_args()
 
 # get testfile:
@@ -123,6 +123,8 @@ if SEPARATE:
 else:
     print("# Peptide is run through CNN layers just like SH2 domain before they are concatenated.")
 
+LEAVE_ONE_OUT = args.leaveoneout
+print("# Leave-one-out SH2 domain: " + args.leaveoneout)
 
 
 # constant set for batch size. This is because matrices can get too big for the network to handle in one go.
@@ -134,13 +136,20 @@ BATCH_SIZE = 10000
 
 print("# Loading data...")
 
+# make dictionary of sh2 domains and their AA sequences
 sh2_seq = data_io_func.read_sh2_seq(domain_file)
+if LEAVE_ONE_OUT not in sh2_seq:
+    print("# Leave-one-out SH2 domain not found in list of SH2 domains so normal prediction is performed.")
+else:
+    sh2_seq = {LEAVE_ONE_OUT: sh2_seq[LEAVE_ONE_OUT]}
+    print("# Leave-one-out SH2 domain was found in list of SH2 domains so prediction is only performed on this domain.")
+
 # encode data (list of numpy nd-arrays):
 if ENCODING == "sparse":
-    X_pep, X_sh2, y = data_io_func.enc_sparse_pep_sh2(testfile, sh2_seq)
+    X_pep, X_sh2, y = data_io_func.enc_sparse_pep_sh2(testfile, sh2_seq, None)
 elif ENCODING == "blosum":
     blosum = data_io_func.read_blosum_MN(blosumfile)
-    X_pep, X_sh2, y = data_io_func.enc_blosum_pep_sh2(testfile, sh2_seq, blosum)
+    X_pep, X_sh2, y = data_io_func.enc_blosum_pep_sh2(testfile, sh2_seq, None, blosum)
 else:
     sys.stderr.write("Encoding has to be either sparse or blosum.\n")
     sys.exit(2)

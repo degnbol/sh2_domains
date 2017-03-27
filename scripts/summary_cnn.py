@@ -41,6 +41,7 @@ parser.add_argument('-b', '--beta', help="For a sigmoid transformation a beta va
 # the peptide is not run through CNN layers.
 parser.add_argument('-separate', '--separate',
                     help="Run convolutions on SH2 domain instead of also running convolutions on peptides, a string yes or no")
+parser.add_argument('-loo', '--leaveoneout', help="SH2 domain name for domain to leave out of training.", default="None")
 args = parser.parse_args()
 
 if args.prediction_file is not None:
@@ -135,6 +136,8 @@ if args.transformation is not None:
 else:
     transform = None
 
+leaveoneout = args.leaveoneout
+
 
 # define inverse functions
 def inverse_sigmoid(target, beta):
@@ -155,7 +158,7 @@ def inverse_sigmoid(target, beta):
 # open file
 with open(outfile, 'w') as out:
     # write header
-    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\n")
+    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\tLOO\n")
 
     # collect data from file
     domains = []
@@ -206,7 +209,8 @@ with open(outfile, 'w') as out:
         out.write(
             unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' + activation + '\t' +
             data_encoding + '\t' + dropout_dense + '\t' + dropout_cnn + '\t' + learning_rate + '\t' + n_hid + '\t' +
-            n_filters + '\t' + str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\n')
+            n_filters + '\t' + str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\t' + leaveoneout
+            + '\n')
 
 print("# Done!")
 
