@@ -61,7 +61,6 @@ while IFS=$'\t' read -r -a h_params; do
     n_filters="${h_params[12]}"
     filter_sizes="${h_params[13]}"
     separate="${h_params[14]}"
-    loo="${h_params[15]}"
 
     if [ "$arch" != "architecture" ];then
 
@@ -95,8 +94,7 @@ while IFS=$'\t' read -r -a h_params; do
                 -n_hid $n_hid \
                 -n_filters $n_filters \
                 -filter_sizes $filter_sizes \
-                -separate $separate \
-                -loo $loo"
+                -separate $separate"
 
         if [ -n "$transform" ]; then
            cmd="$cmd \
