@@ -4,13 +4,13 @@
 
 # prepare hyper parameter file:
 
-echo -e "nested\tarchitecture\tupdate\tactivation\tweight_init\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\tn_hidden\tepochs\tbatch_size\tn_filters\tfilter_sizes\tseparate" > work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.25\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.25\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.35\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.35\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.45\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tno" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
-echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.45\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tyes" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
+echo -e "nested\tarchitecture\tupdate\tactivation\tweight_init\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\tn_hidden\tepochs\tbatch_size\tn_filters\tfilter_sizes\tseparate\tloo" > work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.25\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tno\tNone" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.25\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tyes\tNone" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.35\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tno\tNone" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.35\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tyes\tNone" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.45\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tno\tNone" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
+echo -e "yes\tcnn\tadam\trectify\tchoice\tblosum\t0.45\t0.0\t0.0001\t500\t50\t20\t500\t3 5 7\tyes\tNone" >> work/cnn/cnn_logratio_linear_dropout/hyper_params.txt
 
 
 ################################################################################

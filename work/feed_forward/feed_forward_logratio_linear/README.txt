@@ -9,6 +9,10 @@ echo -e "no\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t500\t20"
 echo -e "no\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t15\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
 echo -e "no\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.1\t20\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
 echo -e "no\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.1\t15\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
+echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
+echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t15\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
+echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.1\t20\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
+echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.1\t15\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
 echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.2\t20\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
 echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.2\t15\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt
 echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.2\t10\t500\t20" >> work/feed_forward/feed_forward_logratio_linear/hyper_params.txt

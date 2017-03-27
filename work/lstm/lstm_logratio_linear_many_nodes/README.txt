@@ -33,12 +33,13 @@ echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t294\
 ./shell_scripts/submit_ensemble_jobs_lstm.sh \
   /home/projects/vaccine/people/s134801/sh2_domains/work/lstm/lstm_logratio_linear_many_nodes \
   /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/partitions/logratio_linear \
+  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/domains \
   /home/projects/vaccine/people/s134801/sh2_domains/scripts/ensemble_lstm.py
 
 ################################################################################
 #  Summary
 ################################################################################
 
-./shell_scripts/summary_feed_forward.sh \
+./shell_scripts/summary_lstm.sh \
   /home/projects/vaccine/people/s134801/sh2_domains/work/lstm/lstm_logratio_linear_many_nodes \
   /home/projects/vaccine/people/s134801/sh2_domains/scripts/summary_lstm.py

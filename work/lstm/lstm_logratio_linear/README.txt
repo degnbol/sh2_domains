@@ -4,17 +4,17 @@
 
 # prepare hyper parameter file:
 
-echo -e "nested\tarchitecture\tupdate\tactivation\tweight_init\tdata_encoding\tdropout\tlearning_rate\tn_hidden\tepochs\tbatch_size\tn_lstm\tn_aa" > work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t50\t20\t20\t1" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t50\t20\t100\t1" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t20\t1" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t20\t3" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t50\t1" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t50\t3" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t100\t1" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t100\t3" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t30\t50\t20\t100\t1" >> work/lstm/lstm_logratio_linear/hyper_params.txt
-echo -e "yes\tlstm\tadam\trectify\tchoice\tsparse\t0.0\t0.0001\t20\t50\t20\t100\t1" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "nested\tarchitecture\tupdate\tactivation\tweight_init\tdata_encoding\tdropout\tlearning_rate\tn_hidden\tepochs\tbatch_size\tn_lstm\tn_aa\tseparate" > work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t50\t20\t20\t1\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.05\t20\t50\t20\t100\t1\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t20\t1\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t20\t3\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t50\t1\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t50\t3\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t100\t1\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t20\t50\t20\t100\t3\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tblosum\t0.0\t0.0001\t30\t50\t20\t100\t1\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
+echo -e "yes\tlstm\tadam\trectify\tchoice\tsparse\t0.0\t0.0001\t20\t50\t20\t100\t1\tno" >> work/lstm/lstm_logratio_linear/hyper_params.txt
 
 
 ################################################################################
