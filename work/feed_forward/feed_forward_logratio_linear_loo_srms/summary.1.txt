@@ -1,0 +1,2 @@
+SH2	PCC	spearman	AUC	data_encoding	learning_rate	hidden_nodes
+SRMS	0.166686428134	0.41179015374	0.656978796508	blosum	0.2	15
