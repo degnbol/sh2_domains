@@ -62,7 +62,7 @@ for domainpath in $DIR/domains/*; do
 
     # rename all folders for the domain that it is predicted on. there should only be one
     if [ -n "$domain" ]; then
-        mv domainpath $DIR/domains/$domain
+        mv "$domainpath" "$DIR/domains/$domain"
     else
         domain=`basename $domainpath`
     fi
