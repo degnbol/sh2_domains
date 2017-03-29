@@ -36,6 +36,7 @@ parser.add_argument('-max_pep_seq_length', '--max_pep_seq_length',  help="max pe
 parser.add_argument('-work_dir', '--working_directory',  help="directory to put each domain's work like its model files")
 parser.add_argument('-out', '--outfile',  help="file to store output table")
 parser.add_argument('-ensemblelist', '--ensemblelist', nargs='+', help="list of files that are the ensemble models")
+parser.add_argument('-domain', '--domain', help="A single domain to use, default = None meaning that all domains are used", default=None)
 args = parser.parse_args()
 
 # get testfile:
@@ -87,6 +88,7 @@ else:
     sys.stderr.write("Please specify data file with hyper parameters and weight files!\n")
     sys.exit(2)
 
+domains = [args.domain]
 
 ################################################################################
 #   LOAD DATA
@@ -95,7 +97,9 @@ else:
 print("# Loading data...")
 
 # create list with names of all SH2 domains
-domains = data_io_func.get_sh2s(testfile)
+if domains[0] is None:
+    domains = data_io_func.get_sh2s(testfile)
+
 # train for each domain
 for domain in domains:
     # check if we are using this domain
@@ -111,10 +115,10 @@ for domain in domains:
 
     # encode data (list of numpy nd-arrays):
     if ENCODING == "sparse":
-        X_pep, y = data_io_func.enc_sparse_pep(testfile, domain)
+        X_pep, y = data_io_func.enc_sparse_pep(testfile, domain, None)
     elif ENCODING == "blosum":
         blosum = data_io_func.read_blosum_MN(blosumfile)
-        X_pep, y = data_io_func.enc_blosum_pep(testfile, domain, blosum)
+        X_pep, y = data_io_func.enc_blosum_pep(testfile, domain, None, blosum)
     else:
         sys.stderr.write("Encoding has to be either sparse or blosum.\n")
         sys.exit(2)

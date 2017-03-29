@@ -81,6 +81,7 @@ while read l; do
     data_enc="${h_params[5]}"
     n_aa="${h_params[12]}"
     separate="${h_params[13]}"
+    loo="${h_params[14]}"
 
     if [ "$arch" != "architecture" ]; then
         let count=count+1
@@ -109,6 +110,7 @@ while read l; do
                     -max_pep_seq_length -1 \
                     -n_aa $n_aa \
                     -out $DIR/test/t.$t.$arch.$count.txt \
+                    -loo $loo \
                     -ensemblelist"
 
             # add all models for the ensemble one by one to the nargs argument

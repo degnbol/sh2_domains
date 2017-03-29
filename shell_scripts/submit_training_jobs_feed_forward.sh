@@ -21,11 +21,10 @@ else
 fi
 
 # it is assumed that this file has all domains.
-# It is not (yet) implemented that you can use a subset of the available domains.
 # it is assumed that this file is sh2_domain then a space or tab character for instance then an AA sequence
 echo "Args: " $3
 if [ -z "$3" ]; then
-   echo "Path to file with domain names missing!"
+   echo "Path to domain file or name of domain missing!"
    exit
 else
     domain_file=$3
@@ -64,9 +63,27 @@ if [ ! -d $DIR/domains ]; then
   mkdir $DIR/domains
 fi
 
-cat $domain_file | while read domain sequence; do
+if [ -f "$domain_file" ]; then
+    # run through file and make folders for each domain
+    cat "$domain_file" | while read domain sequence; do
+        if [ ! -d $DIR/domains/$domain ]; then
+            mkdir $DIR/domains/$domain
+        fi
+        if [ ! -d $DIR/domains/$domain/training ]; then
+            mkdir $DIR/domains/$domain/training
+        fi
+        if [ ! -d $DIR/domains/$domain/training/params ]; then
+            mkdir $DIR/domains/$domain/training/params
+        fi
+        if [ ! -d $DIR/domains/$domain/training/pred ]; then
+            mkdir $DIR/domains/$domain/training/pred
+        fi
+    done
+else
+    # find a single domain from the input and make a folder for it
+    domain="$domain_file"
     if [ ! -d $DIR/domains/$domain ]; then
-        mkdir $DIR/domains/$domain
+            mkdir $DIR/domains/$domain
     fi
     if [ ! -d $DIR/domains/$domain/training ]; then
         mkdir $DIR/domains/$domain/training
@@ -77,7 +94,7 @@ cat $domain_file | while read domain sequence; do
     if [ ! -d $DIR/domains/$domain/training/pred ]; then
         mkdir $DIR/domains/$domain/training/pred
     fi
-done
+fi
 
 ################################################################################
 #   TRAIN CNNs
@@ -149,7 +166,12 @@ while read l; do
                         -n_hid $n_hid \
                         -batch_size $batch_size \
                         -seed $seed \
-                        -no_early_stop "
+                        -no_early_stop"
+
+                # see if we are only using a single domain
+                if [ -n "$domain" ]; then
+                    cmd="$cmd -domain $domain"
+                fi
 
                 rm -f $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
                 echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.$arch.$count.sh
@@ -211,6 +233,11 @@ while read l; do
                                 -n_hid $n_hid \
                                 -batch_size $batch_size \
                                 -seed $seed "
+
+                        # see if we are only using a single domain
+                        if [ -n "$domain" ]; then
+                            cmd="$cmd -domain $domain"
+                        fi
 
                         rm -f $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
                         echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh

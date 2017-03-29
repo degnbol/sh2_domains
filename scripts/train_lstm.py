@@ -93,6 +93,7 @@ parser.add_argument('-continue_training', '--continue_training', action="store_t
 parser.add_argument('-separate', '--separate_pep_sh2', action="store_true",
                     help="Separate the peptide and SH2 so only SH2 goes though the LSTM layer, default = False",
                     default=False)
+parser.add_argument('-loo', '--leaveoneout', help="SH2 domain name for domain to leave out of training.", default=None)
 args = parser.parse_args()
 
 
@@ -258,6 +259,9 @@ if SEPARATE:
 else:
     print("# Combining peptide and SH2 so only both go through the LSTM layer")
 
+LEAVE_ONE_OUT = args.leaveoneout
+print("# Leave-one-out SH2 domain: " + args.leaveoneout)
+
 
 ################################################################################
 #  MAIN
@@ -273,12 +277,12 @@ print("# Loading data...")
 sh2_seq = data_io_func.read_sh2_seq(domain_file)
 # encode data (list of numpy nd-arrays):
 if ENCODING == "sparse":
-    X_pep_train, X_sh2_train, y_train = data_io_func.enc_sparse_pep_sh2(trainfile, sh2_seq)
-    X_pep_val, X_sh2_val, y_val = data_io_func.enc_sparse_pep_sh2(valfile, sh2_seq)
+    X_pep_train, X_sh2_train, y_train = data_io_func.enc_sparse_pep_sh2(trainfile, sh2_seq, LEAVE_ONE_OUT)
+    X_pep_val, X_sh2_val, y_val = data_io_func.enc_sparse_pep_sh2(valfile, sh2_seq, LEAVE_ONE_OUT)
 elif ENCODING == "blosum":
     blosum = data_io_func.read_blosum_MN(blosumfile)
-    X_pep_train, X_sh2_train, y_train = data_io_func.enc_blosum_pep_sh2(trainfile, sh2_seq, blosum)
-    X_pep_val, X_sh2_val, y_val = data_io_func.enc_blosum_pep_sh2(valfile, sh2_seq, blosum)
+    X_pep_train, X_sh2_train, y_train = data_io_func.enc_blosum_pep_sh2(trainfile, sh2_seq, LEAVE_ONE_OUT, blosum)
+    X_pep_val, X_sh2_val, y_val = data_io_func.enc_blosum_pep_sh2(valfile, sh2_seq, LEAVE_ONE_OUT, blosum)
 else:
     sys.stderr.write("Encoding has to be either sparse or blosum.\n")
     sys.exit(2)

@@ -97,6 +97,7 @@ while read l; do
     n_lstm="${h_params[11]}"
     n_aa="${h_params[12]}"
     separate="${h_params[13]}"
+    loo="${h_params[14]}"
 
     if [ "$arch" != "architecture" ];then
         let count=count+1
@@ -154,7 +155,8 @@ while read l; do
                             -batch_size $batch_size \
                             -seed $seed \
                             -n_aa $n_aa \
-                            -no_early_stop"
+                            -no_early_stop \
+                            -loo $loo"
 
                     if [ "$separate" == "yes" ]; then
                         cmd="$cmd -separate"

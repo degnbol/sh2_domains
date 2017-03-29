@@ -80,6 +80,7 @@ parser.add_argument('-no_early_stop', '--no_early_stop', action="store_true",
                     help="Turn off early stopping, default = False", default=False)
 parser.add_argument('-continue_training', '--continue_training', action="store_true",
                     help="Continue training, default = False", default=False)
+parser.add_argument('-domain', '--domain', help="A single domain to use, default = None meaning that all domains are used", default=None)
 args = parser.parse_args()
 
 
@@ -229,13 +230,16 @@ if CONTINUE:
 else:
     print("# New training (NOT continuing old training)")
 
+domains = [args.domain]
 
 ################################################################################
 #  MAIN
 ################################################################################
 
 # create list with names of all SH2 domains
-domains = data_io_func.get_sh2s(trainfile)
+if domains[0] is None:
+    domains = data_io_func.get_sh2s(trainfile)
+
 # train for each domain
 for domain in domains:
     print("# Training on domain " + domain)
@@ -275,12 +279,12 @@ for domain in domains:
 
     # encode data (list of numpy nd-arrays):
     if ENCODING == "sparse":
-        X_train, y_train = data_io_func.enc_sparse_pep_sh2(trainfile, domain)
-        X_val, y_val = data_io_func.enc_sparse_pep_sh2(valfile, domain)
+        X_train, y_train = data_io_func.enc_sparse_pep_sh2(trainfile, domain, None)
+        X_val, y_val = data_io_func.enc_sparse_pep_sh2(valfile, domain, None)
     elif ENCODING == "blosum":
         blosum = data_io_func.read_blosum_MN(blosumfile)
-        X_train, y_train = data_io_func.enc_blosum_pep_sh2(trainfile, domain, blosum)
-        X_val, y_val = data_io_func.enc_blosum_pep_sh2(valfile, domain, blosum)
+        X_train, y_train = data_io_func.enc_blosum_pep_sh2(trainfile, domain, None, blosum)
+        X_val, y_val = data_io_func.enc_blosum_pep_sh2(valfile, domain, None, blosum)
     else:
         sys.stderr.write("Encoding has to be either sparse or blosum.\n")
         sys.exit(2)

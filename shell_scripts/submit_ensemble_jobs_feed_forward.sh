@@ -28,6 +28,14 @@ else
     script=$3
 fi
 
+echo "Args: " $4
+if [ -z "$4" ]; then
+    echo "Domain to predict on not specified. Assuming all domains trained on are used for their own prediction."
+else
+    echo "Domain for prediction specified."
+    domain=$4
+fi
+
 if [ ! -f $DIR/hyper_params.txt ]; then
     echo "hyper_params.txt not found in working directory!"
     exit
@@ -51,7 +59,13 @@ if [ ! -d $DIR/logs/out ]; then
 fi
 
 for domainpath in $DIR/domains/*; do
-    domain=`basename $domainpath`
+
+    # rename all folders for the domain that it is predicted on. there should only be one
+    if [ -n "$domain" ]; then
+        mv domainpath $DIR/domains/$domain
+    else
+        domain=`basename $domainpath`
+    fi
 
     if [ ! -d $domainpath ]; then
         echo "Domain missing: " $domain
@@ -131,6 +145,11 @@ while read l; do
                         cmd="$cmd training/params/params.t.$t.v.$v.$arch.$count.npz"
                     fi
                 done
+            fi
+
+            # see if we are only using a single domain
+            if [ -n "$domain" ]; then
+                cmd="$cmd -domain $domain"
             fi
 
             rm -f $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
