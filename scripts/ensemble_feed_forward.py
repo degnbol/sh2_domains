@@ -115,10 +115,10 @@ for domain in domains:
 
     # encode data (list of numpy nd-arrays):
     if ENCODING == "sparse":
-        X_pep, y = data_io_func.enc_sparse_pep(testfile, domain, None)
+        X_pep, y = data_io_func.enc_sparse_pep_sh2(testfile, domain, None)
     elif ENCODING == "blosum":
         blosum = data_io_func.read_blosum_MN(blosumfile)
-        X_pep, y = data_io_func.enc_blosum_pep(testfile, domain, None, blosum)
+        X_pep, y = data_io_func.enc_blosum_pep_sh2(testfile, domain, None, blosum)
     else:
         sys.stderr.write("Encoding has to be either sparse or blosum.\n")
         sys.exit(2)
