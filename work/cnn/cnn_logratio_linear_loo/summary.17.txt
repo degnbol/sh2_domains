@@ -1,2 +1,2 @@
 SH2	PCC	spearman	AUC	update	activation	data_encoding	dropout_dense	dropout_cnn	learning_rate	hidden_nodes	n_filters	filter_sizes	separate
-CRKL	0.545151700352	0.455507438055	0.916395386223	adam	rectify	blosum	0.2	0.0	0.0001	500	500	3 5 7	no
+CRKL	0.521589933385	0.430340271995	0.909330014682	adam	rectify	blosum	0.2	0.0	0.0001	500	500	3 5 7	no
