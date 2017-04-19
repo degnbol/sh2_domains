@@ -2,7 +2,7 @@
 #	EXPERIMENT SETUP
 ################################################################################
 
-cat/home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/nearest_neighbours | while read predict_domain train_domain; do
+cat /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/nearest_neighbours | while read predict_domain train_domain identity; do
 
 # make folder:
 
@@ -19,7 +19,7 @@ done
 #  TRAIN NET
 ################################################################################
 
-cat/home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/nearest_neighbours | while read predict_domain train_domain; do
+cat /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/nearest_neighbours | while read predict_domain train_domain identity; do
 
 ./shell_scripts/submit_training_jobs_feed_forward.sh \
   /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/feed_forward_loo_all/$predict_domain \
@@ -33,7 +33,7 @@ done
 #  PREDICT NETS
 ################################################################################
 
-cat/home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/nearest_neighbours | while read predict_domain train_domain; do
+cat /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/nearest_neighbours | while read predict_domain train_domain identity; do
 
 ./shell_scripts/submit_ensemble_jobs_feed_forward.sh \
   /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/feed_forward_loo_all/$predict_domain \
@@ -47,11 +47,20 @@ done
 #  Summary
 ################################################################################
 
-cat/home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/nearest_neighbours | while read predict_domain train_domain; do
+cat /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/nearest_neighbours | while read predict_domain train_domain identity; do
 
 ./shell_scripts/summary_feed_forward.sh \
   /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/feed_forward_loo_all/$predict_domain \
   /home/projects/vaccine/people/s134801/sh2_domains/scripts/summary_feed_forward.py
 
 done
+
+
+# collect all these summaries in the main folder and add only that to the git and use that for R overview work
+cd /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/feed_forward_loo_all
+head -1 ABL1/summary.1.txt > summary.1.txt
+for subfolder in */; do tail -1 $subfolder/summary.1.txt >> summary.1.txt; done
+cd -
+
+
 
