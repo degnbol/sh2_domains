@@ -36,6 +36,15 @@ else
     script=$4
 fi
 
+echo "Args: " $5
+if [ -z "$5" ]; then
+    echo "Starting count set as 1."
+    start_count=1
+else
+    echo "Starting with the training in the file specified as number $5"
+    start_count=$5
+fi
+
 if [ ! -f $DIR/hyper_params.txt ]; then
     echo "hyper_params.txt not found in working directory!"
     exit
@@ -79,63 +88,66 @@ while IFS=$'\t' read -r -a h_params; do
     loo="${h_params[15]}"
 
     if [ "$arch" != "architecture" ]; then
-        let count=count+1
 
+        let count=count+1
         echo "count=$count"
 
-        # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.
-        # they don't iterate over the same number. This means that 20 models are made in total.
+        if [ "$count" -ge "$start_count" ]; then
 
-        for t in $CVfolds
-        do
+            # t is iterating over all five testing/evaluation partitions. v iterates over validation partitions.
+            # they don't iterate over the same number. This means that 20 models are made in total.
 
-            echo "t.$t"
+            for t in $CVfolds
+            do
 
-            # get data:
-            # here the t stands for test
-            tdata="$DATA/c00$t"
+                echo "t.$t"
 
-            # ,config.cxx=/usr/bin/g++
-            cmd="OMP_NUM_THREADS=1 \
-                    THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
-                    /home/projects/vaccine/people/vaju/anaconda/bin/python \
-                    $script \
-                    -test_data $tdata \
-                    -domain_file $domain_file \
-                    -encoding $data_enc \
-                    -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
-                    -max_pep_seq_length -1 \
-                    -out $DIR/test/t.$t.$arch.$count.txt \
-                    -loo $loo \
-                    -ensemblelist"
+                # get data:
+                # here the t stands for test
+                tdata="$DATA/c00$t"
 
-            # add all models for the ensemble one by one to the nargs argument
-            if [ "$nested" == "no" ]; then
-                cmd="$cmd $DIR/training/params/params.t.$t.$arch.$count.npz"
-            elif [ "$nested" == "yes" ]; then
-                for v in $CVfolds
-                do
-                    if [ "$t" != "$v" ]; then
-                        cmd="$cmd $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz"
-                    fi
-                done
-            fi
+                # ,config.cxx=/usr/bin/g++
+                cmd="OMP_NUM_THREADS=1 \
+                        THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
+                        /home/projects/vaccine/people/vaju/anaconda/bin/python \
+                        $script \
+                        -test_data $tdata \
+                        -domain_file $domain_file \
+                        -encoding $data_enc \
+                        -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
+                        -max_pep_seq_length -1 \
+                        -out $DIR/test/t.$t.$arch.$count.txt \
+                        -loo $loo \
+                        -ensemblelist"
 
-            if [ "$separate" == "yes" ]; then
-                cmd="$cmd -separate"
-            fi
+                # add all models for the ensemble one by one to the nargs argument
+                if [ "$nested" == "no" ]; then
+                    cmd="$cmd $DIR/training/params/params.t.$t.$arch.$count.npz"
+                elif [ "$nested" == "yes" ]; then
+                    for v in $CVfolds
+                    do
+                        if [ "$t" != "$v" ]; then
+                            cmd="$cmd $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz"
+                        fi
+                    done
+                fi
 
-            rm -f $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
-            echo "#!/bin/bash" >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
-            echo $cmd >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
-            echo "sleep 60" >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
-            echo "exit 0" >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
+                if [ "$separate" == "yes" ]; then
+                    cmd="$cmd -separate"
+                fi
 
-            rm -f $DIR/logs/error/ens_err.t.$t.$arch.$count.txt
-            rm -f $DIR/logs/out/ens_out.t.$t.$arch.$count.txt
-            qsub -W group_list=vaccine -A vaccine -N ensemble.t.$t.$arch.$count.log -e $DIR/logs/error/ens_err.t.$t.$arch.$count.txt -o $DIR/logs/out/ens_out.t.$t.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=3:00:00 $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
-            # wait before submitting next job to give it time to compile:
-            sleep 3
-        done
+                rm -f $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
+                echo "#!/bin/bash" >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
+                echo $cmd >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
+                echo "sleep 60" >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
+                echo "exit 0" >> $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
+
+                rm -f $DIR/logs/error/ens_err.t.$t.$arch.$count.txt
+                rm -f $DIR/logs/out/ens_out.t.$t.$arch.$count.txt
+                qsub -W group_list=vaccine -A vaccine -N ensemble.t.$t.$arch.$count.log -e $DIR/logs/error/ens_err.t.$t.$arch.$count.txt -o $DIR/logs/out/ens_out.t.$t.$arch.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=3:00:00 $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
+                # wait before submitting next job to give it time to compile:
+                sleep 3
+            done
+        fi
     fi
 done < $DIR/hyper_params.txt

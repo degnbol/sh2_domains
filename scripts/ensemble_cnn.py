@@ -74,7 +74,7 @@ else:
     sys.stderr.write("Please specify testfile!\n")
     sys.exit(2)
 
-# get SH2 seuquences:
+# get SH2 sequences:
 if args.domain_file is not None:
     domain_file = args.domain_file
     print("# SH2 sequence file: " + args.domain_file)
