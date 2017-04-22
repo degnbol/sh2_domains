@@ -34,6 +34,15 @@ else
     fi
 fi
 
+echo "Args: " $4
+if [ -z "$4" ]; then
+    echo "Starting count set as 1."
+    start_count=1
+else
+    echo "Starting with the training in the file specified as number $4"
+    start_count=$4
+fi
+
 if [ ! -f $DIR/hyper_params.txt ]; then
     echo "hyper_params.txt not found in working directory!"
     exit
@@ -65,59 +74,63 @@ while IFS=$'\t' read -r -a h_params; do
     if [ "$arch" != "architecture" ];then
 
         let count=count+1
+        echo "count=$count"
 
-        # collect all predictions in a single file
-        # put header into a new collection file
-        head -1 $DIR/test/t.0.$arch.$count.txt > $DIR/test/all_$arch.$count.txt
+        if [ "$count" -ge "$start_count" ]; then
 
-        # add each test set prediction and target value row to the file
-        CVfolds="0 1 2 3 4"
-        for t in $CVfolds
-        do
-            cat $DIR/test/t.$t.$arch.$count.txt | grep -v '#' | grep -v 'peptide' >> $DIR/test/all_$arch.$count.txt
-        done
+            # collect all predictions in a single file
+            # put header into a new collection file
+            head -1 $DIR/test/t.0.$arch.$count.txt > $DIR/test/all_$arch.$count.txt
 
-        # create summary file with overview of performance
+            # add each test set prediction and target value row to the file
+            CVfolds="0 1 2 3 4"
+            for t in $CVfolds
+            do
+                cat $DIR/test/t.$t.$arch.$count.txt | grep -v '#' | grep -v 'peptide' >> $DIR/test/all_$arch.$count.txt
+            done
 
-        cmd="OMP_NUM_THREADS=1 \
-                THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
-                /home/projects/vaccine/people/vaju/anaconda/bin/python \
-                $script \
-                -prediction_file $DIR/test/all_$arch.$count.txt \
-                -out $DIR/summary.$count.txt \
-                -update $update \
-                -activation $activation \
-                -data_enc $data_enc \
-                -dropout_dense $dropout_dense \
-                -dropout_cnn $dropout_cnn \
-                -lr $learning_rate \
-                -n_hid $n_hid \
-                -n_filters $n_filters \
-                -filter_sizes $filter_sizes \
-                -separate $separate"
+            # create summary file with overview of performance
 
-        if [ -n "$transform" ]; then
-           cmd="$cmd \
-           -transform $transform"
+            cmd="OMP_NUM_THREADS=1 \
+                    THEANO_FLAGS=blas.ldflags=\"-L/home/projects/vaccine/people/vaju/thinnode_openBLAS/lib/ -lopenblas\" \
+                    /home/projects/vaccine/people/vaju/anaconda/bin/python \
+                    $script \
+                    -prediction_file $DIR/test/all_$arch.$count.txt \
+                    -out $DIR/summary.$count.txt \
+                    -update $update \
+                    -activation $activation \
+                    -data_enc $data_enc \
+                    -dropout_dense $dropout_dense \
+                    -dropout_cnn $dropout_cnn \
+                    -lr $learning_rate \
+                    -n_hid $n_hid \
+                    -n_filters $n_filters \
+                    -filter_sizes $filter_sizes \
+                    -separate $separate"
+
+            if [ -n "$transform" ]; then
+               cmd="$cmd \
+               -transform $transform"
+            fi
+
+            if [ -n "$beta" ]; then
+               cmd="$cmd \
+               -beta $beta"
+            fi
+
+            rm -f $DIR/logs/cmds/sum_cmds.$count.sh
+            echo "#!/bin/bash" >> $DIR/logs/cmds/sum_cmds.$count.sh
+            echo $cmd >> $DIR/logs/cmds/sum_cmds.$count.sh
+            echo "sleep 60" >> $DIR/logs/cmds/sum_cmds.$count.sh
+            echo "exit 0" >> $DIR/logs/cmds/sum_cmds.$count.sh
+            rm -f $DIR/logs/error/sum_err.$count.txt
+            rm -f $DIR/logs/out/sum_out.$count.txt
+
+            qsub -W group_list=vaccine -A vaccine -N sum.$arch.$count.log -e $DIR/logs/error/sum_err.$count.txt -o $DIR/logs/out/sum_out.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/sum_cmds.$count.sh
+
+            # wait before submitting next job to give it time to compile
+            sleep 3
         fi
-
-        if [ -n "$beta" ]; then
-           cmd="$cmd \
-           -beta $beta"
-        fi
-
-        rm -f $DIR/logs/cmds/sum_cmds.$count.sh
-        echo "#!/bin/bash" >> $DIR/logs/cmds/sum_cmds.$count.sh
-        echo $cmd >> $DIR/logs/cmds/sum_cmds.$count.sh
-        echo "sleep 60" >> $DIR/logs/cmds/sum_cmds.$count.sh
-        echo "exit 0" >> $DIR/logs/cmds/sum_cmds.$count.sh
-        rm -f $DIR/logs/error/sum_err.$count.txt
-        rm -f $DIR/logs/out/sum_out.$count.txt
-
-        qsub -W group_list=vaccine -A vaccine -N sum.$arch.$count.log -e $DIR/logs/error/sum_err.$count.txt -o $DIR/logs/out/sum_out.$count.txt -l nodes=1:ppn=1:thinnode,mem=10gb,walltime=1:00:00 $DIR/logs/cmds/sum_cmds.$count.sh
-
-        # wait before submitting next job to give it time to compile
-        sleep 3
     fi
 done < $DIR/hyper_params.txt
 
