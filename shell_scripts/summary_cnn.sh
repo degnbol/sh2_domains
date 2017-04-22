@@ -34,13 +34,13 @@ else
     fi
 fi
 
-echo "Args: " $4
-if [ -z "$4" ]; then
+echo "Args: " $5
+if [ -z "$5" ]; then
     echo "Starting count set as 1."
     start_count=1
 else
-    echo "Starting with the training in the file specified as number $4"
-    start_count=$4
+    echo "Starting with the training in the file specified as number $5"
+    start_count=$5
 fi
 
 if [ ! -f $DIR/hyper_params.txt ]; then
