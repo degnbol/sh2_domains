@@ -74,12 +74,12 @@ else:
     sys.stderr.write("Please specify testfile!\n")
     sys.exit(2)
 
-# get SH2 sequences:
-if args.domain_file is not None:
-    domain_file = args.domain_file
-    print("# SH2 sequence file: " + args.domain_file)
+# get domain file
+domain_file = args.domain_file
+if domain_file is not None:
+    print("# Domain file: " + args.domain_file)
 else:
-    sys.stderr.write("File with SH2 sequences not specified. Assuming all domains are written as amino acids.\n")
+    sys.stdout.write("Domain file not specified. Assuming all domains are written as amino acids.\n")
 
 try:
     ENCODING = args.encoding

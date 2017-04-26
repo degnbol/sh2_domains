@@ -111,7 +111,7 @@ domain_file = args.domain_file
 if domain_file is not None:
     print("# Domain file: " + args.domain_file)
 else:
-    sys.stderr.write("Domain file not specified. Assuming all domains are written as amino acids.\n")
+    sys.stdout.write("Domain file not specified. Assuming all domains are written as amino acids.\n")
 
 if args.modelfile is not None:
     modelfile = open(args.modelfile, 'w')
