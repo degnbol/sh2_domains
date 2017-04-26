@@ -106,13 +106,12 @@ else:
     sys.stderr.write("Please specify validation data file!\n")
     sys.exit(2)
 
-# get validation data file
-if args.domain_file is not None:
-    domain_file = args.domain_file
+# get domain file
+domain_file = args.domain_file
+if domain_file is not None:
     print("# Domain file: " + args.domain_file)
 else:
-    sys.stderr.write("Please specify domain file!\n")
-    sys.exit(2)
+    sys.stderr.write("Domain file not specified. Assuming all domains are written as amino acids.\n")
 
 if args.modelfile is not None:
     modelfile = open(args.modelfile, 'w')
@@ -274,12 +273,16 @@ if SEED != -1:
 
 print("# Loading data...")
 
-# make dictionary of sh2 domains and their AA sequences
-sh2_seq = data_io_func.read_sh2_seq(domain_file)
-# if the SH2 domain to be left out is not in the dictionary, just make it None
-if LEAVE_ONE_OUT not in sh2_seq:
-    LEAVE_ONE_OUT = None
-    print("# Leave-one-out SH2 domain not found in list of SH2 domains and is set to None.")
+if domain_file is None:
+    # there will be made no dictionary for SH2 domains
+    sh2_seq = None
+else:
+    # make dictionary of sh2 domains and their AA sequences
+    sh2_seq = data_io_func.read_sh2_seq(domain_file)
+    # if the SH2 domain to be left out is not in the dictionary, just make it None
+    if LEAVE_ONE_OUT not in sh2_seq:
+        LEAVE_ONE_OUT = None
+        print("# Leave-one-out SH2 domain not found in list of SH2 domains and is set to None.")
 
 # encode data (list of numpy nd-arrays):
 if ENCODING == "sparse":

@@ -22,8 +22,7 @@ fi
 
 echo "Args: " $3
 if [ -z "$3" ]; then
-   echo "Path to file with domain names missing!"
-   exit
+   echo "Path to file with domain names missing! All domains assumed to be written with amino acids and not their names."
 else
     domain_file=$3
 fi

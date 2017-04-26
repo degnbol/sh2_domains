@@ -83,7 +83,8 @@ def enc_sparse_pep_sh2(filename, sh2_dict, sh2_ignore):
 
     parameters:
         - filename : file with AA seq of peptide, target and name of SH2 domain
-        - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for
+        - sh2_dict : name of the current SH2 domain to look for in the file (only used for feed-forward) or a dictionary
+         of all SH2s to look for. Can also be None to indicate that domains are already written as amino acids
         - sh2_ignore : sh2 domain to ignore in leave-one-out training. use None to not use this parameter
     returns:
         - peptides : list of np.ndarrays containing encoded peptide sequences
@@ -92,7 +93,7 @@ def enc_sparse_pep_sh2(filename, sh2_dict, sh2_ignore):
 
     # create a boolean to tell whether we are encoding SH2 domain sequences or simply using a single domain name to
     # check if we should include the peptide or not
-    is_dict = isinstance(sh2_dict, dict)
+    is_pan_specific = isinstance(sh2_dict, dict) or sh2_dict is None
 
     # define sparse AA alphabet:
     alphabet = ["A","R","N","D","C","Q","E","G","H","I","L","K","M","F","P","S","T","W","Y","V"]
@@ -115,17 +116,19 @@ def enc_sparse_pep_sh2(filename, sh2_dict, sh2_ignore):
         pepseq = l[0]
         domain = l[2]
 
-        if is_dict:
-            # only add peptide and target values for SH2 domains specified which are found in the dictionary
-            if domain not in sh2_dict:
-                continue
-            # ignore the sh2_ignore
-            if sh2_ignore is not None and domain == sh2_ignore:
-                continue
-        else:
-            # only add peptide and target values for the rows for this specific SH2 domain
-            if domain != sh2_dict:
-                continue
+        # check if we should skip domain
+        # skip the sh2_ignore
+        if sh2_ignore is not None and domain == sh2_ignore:
+            continue
+        if sh2_dict is not None:
+            if is_pan_specific:
+                # skip domain if not found in dictionary
+                if domain not in sh2_dict:
+                    continue
+            else:
+                # skip domain if it is not the specified one to use in the variable sh2_dict
+                if domain != sh2_dict:
+                    continue
 
         # encode peptide sequence:
         pep = np.zeros((len(pepseq), 20))
@@ -139,9 +142,14 @@ def enc_sparse_pep_sh2(filename, sh2_dict, sh2_ignore):
                 sys.exit(2)
         peptides.append(pep.astype(theano.config.floatX))
 
-        if is_dict:
-            # encode SH2 sequence:
-            sh2_sequence = sh2_dict[domain]
+        # encode SH2 sequence:
+        if is_pan_specific:
+            # find SH2 sequence from dictionary or from the file directly
+            if sh2_dict is None:
+                sh2_sequence = domain
+            else:
+                sh2_sequence = sh2_dict[domain]
+
             sh2 = np.zeros((len(sh2_sequence), 20))
             count = 0
             for aa in sh2_sequence:
@@ -165,7 +173,7 @@ def enc_sparse_pep_sh2(filename, sh2_dict, sh2_ignore):
     infile.close()
 
     # return data:
-    if is_dict:
+    if is_pan_specific:
         return peptides, sh2s, targets
     else:
         return peptides, targets
@@ -177,7 +185,8 @@ def enc_blosum_pep_sh2(filename, sh2_dict, sh2_ignore, blosum):
 
     parameters:
         - filename : file with AA seq of peptide, target and name of SH2 domains
-        - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for
+        - sh2_dict : name of the current SH2 domain to look for in the file (only used for feed-forward) or a dictionary
+         of all SH2s to look for. Can also be None to indicate that domains are already written as amino acids
         - sh2_ignore : sh2 domain to ignore in leave-one-out training. use None to not use this parameter
         - blosum : dictionnary: key= AA, value= blosum encoding
     returns:
@@ -187,7 +196,7 @@ def enc_blosum_pep_sh2(filename, sh2_dict, sh2_ignore, blosum):
 
     # create a boolean to tell whether we are encoding SH2 domain sequences or simply using a single domain name to
     # check if we should include the peptide or not
-    is_dict = isinstance(sh2_dict, dict)
+    is_pan_specific = isinstance(sh2_dict, dict) or sh2_dict is None
 
     # read and encode data:
     peptides = []
@@ -200,17 +209,19 @@ def enc_blosum_pep_sh2(filename, sh2_dict, sh2_ignore, blosum):
         pepseq = l[0]
         domain = l[2]
 
-        if is_dict:
-            # only add peptide and target values for SH2 domains specified which are found in the dictionary
-            if domain not in sh2_dict:
-                continue
-            # ignore the sh2_ignore
-            if sh2_ignore is not None and domain == sh2_ignore:
-                continue
-        else:
-            # only add peptide and target values for the rows for this specific SH2 domain
-            if domain != sh2_dict:
-                continue
+        # check if we should skip domain
+        # skip the sh2_ignore
+        if sh2_ignore is not None and domain == sh2_ignore:
+            continue
+        if sh2_dict is not None:
+            if is_pan_specific:
+                # skip domain if not found in dictionary
+                if domain not in sh2_dict:
+                    continue
+            else:
+                # skip domain if it is not the specified one to use in the variable sh2_dict
+                if domain != sh2_dict:
+                    continue
 
         # encode peptide sequence:
         pep = np.zeros((len(pepseq), len(blosum["A"])))
@@ -224,9 +235,14 @@ def enc_blosum_pep_sh2(filename, sh2_dict, sh2_ignore, blosum):
                 sys.exit(2)
         peptides.append(pep.astype(theano.config.floatX))
 
-        if is_dict:
-            # encode SH2 sequence:
-            sh2_sequence = sh2_dict[domain]
+        # encode SH2 sequence:
+        if is_pan_specific:
+            # find SH2 sequence from dictionary or from the file directly
+            if sh2_dict is None:
+                sh2_sequence = domain
+            else:
+                sh2_sequence = sh2_dict[domain]
+
             sh2 = np.zeros((len(sh2_sequence), len(blosum["A"])))
             count = 0
             for aa in sh2_sequence:
@@ -251,7 +267,7 @@ def enc_blosum_pep_sh2(filename, sh2_dict, sh2_ignore, blosum):
     infile.close()
 
     # return data:
-    if is_dict:
+    if is_pan_specific:
         return peptides, sh2s, targets
     else:
         return peptides, targets
@@ -339,7 +355,9 @@ def get_pep_aa_sh2(filename, sh2_dict, MAX_PEP_SEQ_LEN):
 
     parameters:
         - filename : file in which data is stored
-        - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for
+        - sh2_dict : name of the current SH2 domain to look for in the file or a dictionary of all SH2s to look for.
+        can also be None to indicate that SH2 domains in the file are written as amino acids and not as names to look for
+        in a dictionary.
     returns:
         - pep_aa : list of amino acid sequences of peptides (as string)
         - sh2s : name of current SH2 domain
@@ -347,7 +365,7 @@ def get_pep_aa_sh2(filename, sh2_dict, MAX_PEP_SEQ_LEN):
 
     # create a boolean to tell whether we are encoding SH2 domain sequences or simply using a single domain name to
     # check if we should include the peptide or not
-    is_dict = isinstance(sh2_dict, dict)
+    is_pan_specific = isinstance(sh2_dict, dict) or sh2_dict is None
 
     pep_aa = []
     sh2s = []
@@ -358,21 +376,22 @@ def get_pep_aa_sh2(filename, sh2_dict, MAX_PEP_SEQ_LEN):
         peptide = l[0]
         domain = l[2]
 
-        if is_dict:
-            # only add peptide and target values for SH2 domains specified which are found in the dictionary
-            if domain not in sh2_dict:
-                continue
-        else:
-            # only add peptide and target values for the rows for this specific SH2 domain
-            if domain != sh2_dict:
-                continue
+        if sh2_dict is not None:
+            if is_pan_specific:
+                # only add peptide and target values for SH2 domains specified which are found in the dictionary
+                if domain not in sh2_dict:
+                    continue
+            else:
+                # only add peptide and target values for the rows for this specific SH2 domain
+                if domain != sh2_dict:
+                    continue
 
         if len(l[0]) <= MAX_PEP_SEQ_LEN:
             pep_aa.append(peptide)
             sh2s.append(domain)
     infile.close()
 
-    if is_dict:
+    if is_pan_specific:
         return pep_aa, sh2s
     else:
         return pep_aa

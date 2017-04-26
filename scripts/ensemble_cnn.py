@@ -79,8 +79,7 @@ if args.domain_file is not None:
     domain_file = args.domain_file
     print("# SH2 sequence file: " + args.domain_file)
 else:
-    sys.stderr.write("Please specify file with SH2 sequences!\n")
-    sys.exit(2)
+    sys.stderr.write("File with SH2 sequences not specified. Assuming all domains are written as amino acids.\n")
 
 try:
     ENCODING = args.encoding
@@ -136,13 +135,17 @@ BATCH_SIZE = 10000
 
 print("# Loading data...")
 
-# make dictionary of sh2 domains and their AA sequences
-sh2_seq = data_io_func.read_sh2_seq(domain_file)
-if LEAVE_ONE_OUT not in sh2_seq:
-    print("# Leave-one-out SH2 domain not found in list of SH2 domains so normal prediction is performed.")
+if domain_file is None:
+    # there will be made no dictionary for SH2 domains
+    sh2_seq = None
 else:
-    sh2_seq = {LEAVE_ONE_OUT: sh2_seq[LEAVE_ONE_OUT]}
-    print("# Leave-one-out SH2 domain was found in list of SH2 domains so prediction is only performed on this domain.")
+    # make dictionary of sh2 domains and their AA sequences
+    sh2_seq = data_io_func.read_sh2_seq(domain_file)
+    if LEAVE_ONE_OUT not in sh2_seq:
+        print("# Leave-one-out SH2 domain not found in list of SH2 domains so normal prediction is performed.")
+    else:
+        sh2_seq = {LEAVE_ONE_OUT: sh2_seq[LEAVE_ONE_OUT]}
+        print("# Leave-one-out SH2 domain was found in list of SH2 domains so prediction is only performed on this domain.")
 
 # encode data (list of numpy nd-arrays):
 if ENCODING == "sparse":
