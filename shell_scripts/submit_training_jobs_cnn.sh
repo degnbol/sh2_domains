@@ -150,7 +150,6 @@ do
                                 $script \
                                 -training_data $tdata \
                                 -validation_data $vdata \
-                                -domain_file $domain_file \
                                 -encoding $data_enc \
                                 -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                                 -max_pep_seq_length -1 \
@@ -170,6 +169,10 @@ do
                                 -seed $seed \
                                 -no_early_stop \
                                 -loo $loo"
+
+                        if [ -n "$domain_file" ]; then
+                            cmd="$cmd -domain_file $domain_file"
+                        fi
 
                         if [ "$separate" == "yes" ]; then
                             cmd="$cmd -separate"

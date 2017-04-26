@@ -111,7 +111,6 @@ while IFS=$'\t' read -r -a h_params; do
                         /home/projects/vaccine/people/vaju/anaconda/bin/python \
                         $script \
                         -test_data $tdata \
-                        -domain_file $domain_file \
                         -encoding $data_enc \
                         -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                         -max_pep_seq_length -1 \
@@ -129,6 +128,10 @@ while IFS=$'\t' read -r -a h_params; do
                             cmd="$cmd $DIR/training/params/params.t.$t.v.$v.$arch.$count.npz"
                         fi
                     done
+                fi
+
+                if [ -n "$domain_file" ]; then
+                    cmd="$cmd -domain_file $domain_file"
                 fi
 
                 if [ "$separate" == "yes" ]; then
