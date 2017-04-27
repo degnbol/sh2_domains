@@ -23,8 +23,8 @@ echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.2\t10\t500\t20"
 
 ./shell_scripts/submit_training_jobs_feed_forward.sh \
   /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/feed_forward_logratio_linear \
-  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_DATA3/partitions/logratio_linear \
-  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_DATA3/selected/domains \
+  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/partitions/logratio_linear \
+  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/domains \
   /home/projects/vaccine/people/s134801/sh2_domains/scripts/train_feed_forward.py \
   hyper_params.txt
 
@@ -34,7 +34,7 @@ echo -e "yes\tfeed_forward\tsgd\tsigmoid\tchoice\tblosum\t0.0\t0.2\t10\t500\t20"
 
 ./shell_scripts/submit_ensemble_jobs_feed_forward.sh \
   /home/projects/vaccine/people/s134801/sh2_domains/work/feed_forward/feed_forward_logratio_linear \
-  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_DATA3/partitions/logratio_linear \
+  /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/partitions/logratio_linear \
   /home/projects/vaccine/people/s134801/sh2_domains/scripts/ensemble_feed_forward.py \
   hyper_params.txt
 
