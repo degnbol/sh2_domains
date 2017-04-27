@@ -52,6 +52,7 @@ while read l; do
     line=(${l//$'\t'/:})
     IFS=':' read -a h_params <<< "$line"
 
+    nested="${h_params[0]}"
     arch="${h_params[1]}"
     data_enc="${h_params[5]}"
     learning_rate="${h_params[7]}"
@@ -86,6 +87,7 @@ while read l; do
                 -work_dir $DIR/domains \
                 -prediction_file test/all_$arch.$count.txt \
                 -out $DIR/summary.$count.txt \
+                -nested $nested \
                 -data_enc $data_enc \
                 -lr $learning_rate \
                 -n_hid $n_hid"

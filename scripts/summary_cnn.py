@@ -22,6 +22,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('-prediction_file', '--prediction_file',
                     help="File containing all peptides, their prediction and target value")
 parser.add_argument('-out', '--outfile',  help="File to store output table")
+parser.add_argument('-nested', '--nested', help="Whether the training was nested cross-validation or not")
 parser.add_argument('-update', '--update', help="Weight update function used")
 parser.add_argument('-activation', '--activation', help="Activation function used in each node")
 parser.add_argument('-data_enc', '--data_encoding', help="Encoding of peptides with either sparse or BLOSUM")
@@ -54,6 +55,12 @@ if args.outfile is not None:
     outfile = args.outfile
 else:
     sys.stderr.write("Please specify output file!\n")
+    sys.exit(2)
+
+if args.nested is not None:
+    nested = args.nested
+else:
+    sys.stderr.write("Please specify nested!\n")
     sys.exit(2)
 
 if args.update is not None:
@@ -155,7 +162,7 @@ def inverse_sigmoid(target, beta):
 # open file
 with open(outfile, 'w') as out:
     # write header
-    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\n")
+    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\tnested\n")
 
     # collect data from file
     domains = []
@@ -206,7 +213,7 @@ with open(outfile, 'w') as out:
         out.write(
             unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' + activation + '\t' +
             data_encoding + '\t' + dropout_dense + '\t' + dropout_cnn + '\t' + learning_rate + '\t' + n_hid + '\t' +
-            n_filters + '\t' + str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\n')
+            n_filters + '\t' + str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\t' + nested + '\n')
 
 print("# Done!")
 

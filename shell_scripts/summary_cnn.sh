@@ -97,6 +97,7 @@ while IFS=$'\t' read -r -a h_params; do
                     $script \
                     -prediction_file $DIR/test/all_$arch.$count.txt \
                     -out $DIR/summary.$count.txt \
+                    -nested $nested \
                     -update $update \
                     -activation $activation \
                     -data_enc $data_enc \
