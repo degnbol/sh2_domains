@@ -165,8 +165,7 @@ while read l; do
                         -learning_rate $learning_rate \
                         -n_hid $n_hid \
                         -batch_size $batch_size \
-                        -seed $seed \
-                        -no_early_stop"
+                        -seed $seed"
 
                 # see if we are only using a single domain
                 if [ -n "$domain" ]; then

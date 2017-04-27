@@ -167,7 +167,6 @@ do
                                 -filter_sizes $filter_sizes \
                                 -batch_size $batch_size \
                                 -seed $seed \
-                                -no_early_stop \
                                 -loo $loo"
 
                         if [ -n "$domain_file" ]; then

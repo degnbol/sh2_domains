@@ -155,7 +155,6 @@ while read l; do
                             -batch_size $batch_size \
                             -seed $seed \
                             -n_aa $n_aa \
-                            -no_early_stop \
                             -loo $loo"
 
                     if [ "$separate" == "yes" ]; then
