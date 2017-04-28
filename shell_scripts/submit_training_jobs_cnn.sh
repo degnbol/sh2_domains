@@ -104,6 +104,7 @@ do
     filter_sizes="${h_params[13]}"
     separate="${h_params[14]}"
     loo="${h_params[15]}"
+    merge="${h_params[16]}"
 
     if [ "$arch" != "architecture" ];then
 
@@ -175,6 +176,10 @@ do
 
                         if [ "$separate" == "yes" ]; then
                             cmd="$cmd -separate"
+                        fi
+
+                        if [ "$merge" == "yes" ]; then
+                            cmd="$cmd -merge"
                         fi
 
                         cmd="$cmd >> $DIR/training/pred/pred.t.$t.$arch.$count.txt"

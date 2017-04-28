@@ -146,26 +146,37 @@ def build_lstm(n_pep_features, n_sh2_features, n_lstm, activation, dropout, n_hi
 
 
 # define CNN network:-----------------------------------------------------
-def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_dense, dropout_cnn, n_hid, w_init, separate):
+# separate is a parameter to indicate if SH2 and peptide are both put through CNN layers. If separate is true, the
+# the peptide will not go through the CNN layer and simply be concatenated with SH2 after SH2 goes through CNN.
+# merge is a parameter to indicate if SH2 and peptide should be merged from the start, concatenating them and treating
+# them as one big encoded group. This will mean that they will share the CNN layer and there will be no concatenation
+# between CNN and hidden layers.
+def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_dense, dropout_cnn, n_hid, w_init, separate, merge):
 
     # set activation function:
     nonlin = set_activation(activation)
     # set weight initialization:
     winit = set_w_init(w_init)
+
     # input layer:
     l_in_pep = lasagne.layers.InputLayer((None, n_features, 13))
     l_in_sh2 = lasagne.layers.InputLayer((None, n_features, None))
 
-    # CNN layers:
-    if not separate:
+    # merge inputs
+    if merge:
+        l_in_sh2 = lasagne.layers.concat([l_in_pep, l_in_sh2])
+    # create extra cnn layers for peptide
+    elif not separate:
         l_cnn_pep = []
         l_drop_pep = []
         l_pool_pep = []
+    # create cnn layers for SH2 (in case of merge, this will be peptide and SH2 combined)
     l_cnn_sh2 = []
     l_drop_sh2 = []
     l_pool_sh2 = []
+
     for filter_size in filter_sizes:
-        if not separate:
+        if not merge and not separate:
             # add a CNN layer to peptide:
             l_cnn_pep.append(lasagne.layers.Conv1DLayer(l_in_pep, num_filters=n_filters, filter_size=filter_size,
                                                         nonlinearity=lasagne.nonlinearities.tanh))
@@ -182,24 +193,29 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_dense, dr
         # add a max pool layer to SH2:
         l_pool_sh2.append(lasagne.layers.GlobalPoolLayer(l_drop_sh2[len(l_drop_sh2)-1], pool_function=T.max))
 
-    if not separate:
+    # print sizes
+    if not merge and not separate:
         print("# l_cnn_pep[0] dimensions: " + str(l_cnn_pep[0].output_shape))
         print("# l_drop_pep[0] dimensions: " + str(l_drop_pep[0].output_shape))
         print("# l_pool_pep[0] dimensions: " + str(l_pool_pep[0].output_shape))
-
     print("# l_cnn_sh2[0] dimensions: " + str(l_cnn_sh2[0].output_shape))
     print("# l_drop_sh2[0] dimensions: " + str(l_drop_sh2[0].output_shape))
     print("# l_pool_sh2[0] dimensions: " + str(l_pool_sh2[0].output_shape))
 
     # concat pool layers
-    if separate:
-        l_flat_pep = lasagne.layers.FlattenLayer(l_in_pep, outdim=2)
-        # append peptide layer to the CNN layers. l_pool_sh2 is NOT a perfectly descriptive name anymore.
-        l_pool_sh2.append(l_flat_pep)
+    if merge:
         l_concat = lasagne.layers.concat(l_pool_sh2)
     else:
-        l_concat = lasagne.layers.concat(l_pool_pep + l_pool_sh2)
+        if separate:
+            # flatten peptide layer to match shape
+            l_flat_pep = lasagne.layers.FlattenLayer(l_in_pep, outdim=2)
+            # append peptide layer to the CNN layers. l_pool_sh2 is NOT a perfectly descriptive name anymore.
+            l_pool_sh2.append(l_flat_pep)
+            l_concat = lasagne.layers.concat(l_pool_sh2)
+        else:
+            l_concat = lasagne.layers.concat(l_pool_pep + l_pool_sh2)
     print("# concatenated dimensions: " + str(l_concat.output_shape))
+
     # batch normalization:
     l_concat_bn = lasagne.layers.batch_norm(l_concat)
     # hidden layer:

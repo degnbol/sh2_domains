@@ -64,6 +64,8 @@ parser.add_argument('-ensemblelist', '--ensemblelist', nargs='+', help="list of 
 # the peptide is not run through CNN layers.
 parser.add_argument('-separate', '--separate', action="store_true",
                     help="Run convolutions on SH2 domain instead of also running convolutions on peptides, default = False", default=False)
+parser.add_argument('-merge', '--merge', action="store_true",
+                    help="Concatenate peptide and SH2 from the start, making them share CNN layers, default = False", default=False)
 parser.add_argument('-loo', '--leaveoneout', help="SH2 domain name for domain to leave out of training.", default=None)
 args = parser.parse_args()
 
@@ -121,6 +123,12 @@ if SEPARATE:
     print("# Peptide is encoded and NOT run through CNN layers before being concatenated with SH2 domain.")
 else:
     print("# Peptide is run through CNN layers just like SH2 domain before they are concatenated.")
+
+MERGE = args.merge
+if MERGE:
+    print("# Peptide and SH2 are concatenated as the first thing and share CNN layers.")
+else:
+    print("# Peptide and SH2 are not concatenated as the first thing. Argument separate will determine what is done.")
 
 LEAVE_ONE_OUT = args.leaveoneout
 print("# Leave-one-out SH2 domain: " + args.leaveoneout)
@@ -236,10 +244,15 @@ for paramfile in ensemble:
                 assert hyper_params[8] == 'True'
             else:
                 assert hyper_params[8] == 'False'
+            if MERGE:
+                assert hyper_params[9] == 'True'
+            else:
+                assert hyper_params[9] == 'False'
 
             network, in_pep, in_sh2, =\
                 NN_func.build_cnn(n_features=N_FEATURES, n_filters=N_FILTERS, filter_sizes=FILTER_SIZES, activation=ACTIVATION,
-                                  dropout_dense=DROPOUT_DENSE, dropout_cnn=DROPOUT_CNN, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
+                                  dropout_dense=DROPOUT_DENSE, dropout_cnn=DROPOUT_CNN, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE,
+                                  merge=MERGE)
         else:
             sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
             sys.exit(2)

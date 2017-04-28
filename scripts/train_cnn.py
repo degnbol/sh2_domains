@@ -86,6 +86,8 @@ parser.add_argument('-continue_training', '--continue_training', action="store_t
 # the peptide is not run through CNN layers.
 parser.add_argument('-separate', '--separate', action="store_true",
                     help="Run convolutions on SH2 domain instead of also running convolutions on peptides, default = False", default=False)
+parser.add_argument('-merge', '--merge', action="store_true",
+                    help="Concatenate peptide and SH2 from the start, making them share CNN layers, default = False", default=False)
 parser.add_argument('-loo', '--leaveoneout', help="SH2 domain name for domain to leave out of training.", default=None)
 args = parser.parse_args()
 
@@ -258,6 +260,12 @@ if SEPARATE:
 else:
     print("# Peptide is run through CNN layers just like SH2 domain before they are concatenated.")
 
+MERGE = args.merge
+if MERGE:
+    print("# Peptide and SH2 are concatenated as the first thing and share CNN layers.")
+else:
+    print("# Peptide and SH2 are not concatenated as the first thing. Argument separate will determine what is done.")
+
 LEAVE_ONE_OUT = args.leaveoneout
 print("# Leave-one-out SH2 domain: " + args.leaveoneout)
 
@@ -343,11 +351,13 @@ print("# Building the network...")
 if ARCHITECTURE == "cnn":
     network, in_pep, in_sh2 = \
         NN_func.build_cnn(n_features=N_FEATURES, n_filters=N_FILTERS, filter_sizes=FILTER_SIZES, activation=ACTIVATION,
-                          dropout_dense=DROPOUT_DENSE, dropout_cnn=DROPOUT_CNN, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE)
+                          dropout_dense=DROPOUT_DENSE, dropout_cnn=DROPOUT_CNN, n_hid=N_HID, w_init=W_INIT, separate=SEPARATE,
+                          merge=MERGE)
 
     architecture = np.array([ARCHITECTURE])
     FILTER_SIZES_STRING = str(FILTER_SIZES).strip('[]')
-    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES_STRING, ACTIVATION, DROPOUT_DENSE, DROPOUT_CNN, N_HID, W_INIT, SEPARATE])
+    net_hyper_params = np.array([N_FEATURES, N_FILTERS, FILTER_SIZES_STRING, ACTIVATION, DROPOUT_DENSE, DROPOUT_CNN, N_HID,
+                                 W_INIT, SEPARATE, MERGE])
 else:
     sys.stderr.write("Unknown architecture specified (option -architecture)!\n")
     sys.exit(2)

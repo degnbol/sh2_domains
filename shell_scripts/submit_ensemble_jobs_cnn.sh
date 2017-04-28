@@ -85,6 +85,7 @@ while IFS=$'\t' read -r -a h_params; do
     data_enc="${h_params[5]}"
     separate="${h_params[14]}"
     loo="${h_params[15]}"
+    merge="${h_params[16]}"
 
     if [ "$arch" != "architecture" ]; then
 
@@ -136,6 +137,10 @@ while IFS=$'\t' read -r -a h_params; do
 
                 if [ "$separate" == "yes" ]; then
                     cmd="$cmd -separate"
+                fi
+
+                if [ "$merge" == "yes" ]; then
+                    cmd="$cmd -merge"
                 fi
 
                 rm -f $DIR/logs/cmds/ens_cmds.t.$t.$arch.$count.sh
