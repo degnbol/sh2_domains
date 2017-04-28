@@ -42,6 +42,10 @@ parser.add_argument('-b', '--beta', help="For a sigmoid transformation a beta va
 # the peptide is not run through CNN layers.
 parser.add_argument('-separate', '--separate',
                     help="Run convolutions on SH2 domain instead of also running convolutions on peptides, a string yes or no")
+parser.add_argument('-loo', '--leaveoneout',
+                    help="Domain left out in leave-one-out experiment. None is normal answer")
+parser.add_argument('-merge', '--merge',
+                    help="Merged peptide and SH2 as the first thing, making them share CNN layers, a string yes or no")
 args = parser.parse_args()
 
 if args.prediction_file is not None:
@@ -123,6 +127,18 @@ else:
     sys.stderr.write("Please specify separate!\n")
     sys.exit(2)
 
+if args.leaveoneout is not None:
+    loo = args.leaveoneout
+else:
+    sys.stderr.write("Please specify loo!\n")
+    sys.exit(2)
+
+if args.merge is not None:
+    merge = args.merge
+else:
+    sys.stderr.write("Please specify merge!\n")
+    sys.exit(2)
+
 # get transformation and possibly beta
 if args.transformation is not None:
     if args.transformation == 'sigmoid':
@@ -162,7 +178,7 @@ def inverse_sigmoid(target, beta):
 # open file
 with open(outfile, 'w') as out:
     # write header
-    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\tnested\n")
+    out.write("SH2\tPCC\tspearman\tAUC\tupdate\tactivation\tdata_encoding\tdropout_dense\tdropout_cnn\tlearning_rate\thidden_nodes\tn_filters\tfilter_sizes\tseparate\tnested\tloo\tmerge\n")
 
     # collect data from file
     domains = []
@@ -213,7 +229,8 @@ with open(outfile, 'w') as out:
         out.write(
             unique + '\t' + str(pcc) + '\t' + str(spear) + '\t' + str(auc) + '\t' + update + '\t' + activation + '\t' +
             data_encoding + '\t' + dropout_dense + '\t' + dropout_cnn + '\t' + learning_rate + '\t' + n_hid + '\t' +
-            n_filters + '\t' + str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\t' + nested + '\n')
+            n_filters + '\t' + str(np.array(filter_sizes, dtype=int)).strip('[]') + '\t' + separate + '\t' + nested +
+            '\t' + loo + '\t' + merge + '\n')
 
 print("# Done!")
 
