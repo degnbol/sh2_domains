@@ -241,7 +241,6 @@ do
                                         $script \
                                         -training_data $tdata \
                                         -validation_data $vdata \
-                                        -domain_file $domain_file \
                                         -encoding $data_enc \
                                         -blosum /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50 \
                                         -max_pep_seq_length -1 \
@@ -261,11 +260,19 @@ do
                                         -seed $seed \
                                         -loo $loo"
 
+                                if [ -n "$domain_file" ]; then
+                                    cmd="$cmd -domain_file $domain_file"
+                                fi
+
                                 if [ "$separate" == "yes" ]; then
                                     cmd="$cmd -separate"
                                 fi
 
-                                cmd="$cmd  >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
+                                if [ "$merge" == "yes" ]; then
+                                    cmd="$cmd -merge"
+                                fi
+
+                                cmd="$cmd >> $DIR/training/pred/pred.t.$t.v.$v.$arch.$count.txt"
 
                                 rm -f $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
                                 echo "#!/bin/bash" >> $DIR/logs/cmds/train_cmds.t.$t.v.$v.$arch.$count.sh
