@@ -164,7 +164,7 @@ def build_cnn(n_features, n_filters, filter_sizes, activation, dropout_dense, dr
 
     # merge inputs. we need to call this by a new layer name so the input layers remain input type and not concat type
     if merge:
-        l_in = lasagne.layers.concat([l_in_pep, l_in_sh2])
+        l_in = lasagne.layers.concat([l_in_pep, l_in_sh2], axis=2)
     else:
         # if we don't merge, the input for the cnn layers will simply be the input layer with SH2
         l_in = l_in_sh2
