@@ -1,0 +1,87 @@
+# Training data file: /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/partitions/logratio_linear/t.4.v.1
+# Validation data file: /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/partitions/logratio_linear/c001
+# Domain file: /home/projects/vaccine/people/s134801/sh2_domains/data/SH2_martin/domains/domains
+# max. peptide sequence length: -1
+# encoding: blosum
+# Blosum matrix file: /home/projects/vaccine/people/vaju/DATA/MHCI/BLOSUM50
+# batch size: 20
+# number of training epochs: 40
+# learning rate: 0.0001
+# weight update method: adam
+# activation function: rectify
+# dropout dense: 0.0
+# dropout: 0.0
+# number of hidden units: 250
+# number of filters in CNN: 250
+# Filter sizes in CNN: [3 5 7]
+# architecture: cnn
+# w_init: choice
+# cost_function: squared_error
+# seed: 18
+# Early stopping is turned ON
+# New training (NOT continuing old training)
+# Peptide is run through CNN layers just like SH2 domain before they are concatenated.
+# Peptide and SH2 are not concatenated as the first thing. Argument separate will determine what is done.
+# Leave-one-out SH2 domain: None
+# Setting seed for random number generation...
+# Loading data...
+# Leave-one-out SH2 domain not found in list of SH2 domains and is set to None.
+# N_FEATURES: 21
+# y_train shape: (144956, 1, 1)
+# Building the network...
+# l_cnn_pep[0] dimensions: (None, 250, 11)
+# l_drop_pep[0] dimensions: (None, 250, 11)
+# l_pool_pep[0] dimensions: (None, 250)
+# l_cnn[0] dimensions: (None, 250, None)
+# l_drop[0] dimensions: (None, 250, None)
+# l_pool[0] dimensions: (None, 250)
+# concatenated dimensions: (None, 1500)
+# params: [W, b, W, b, W, b, W, b, W, b, W, b, beta, gamma, mean, inv_std, W, beta, gamma, mean, inv_std, W, b]
+# weights: [0, 2, 4, 6, 8, 10, 16, 21]
+# number of layers: 27
+# number of parameters: 541251
+# Compiling Theano training and validation functions...
+# Start training loop...
+Epoch 1	training error: 0.0096	validation error: 0.0096	time: 1758.208 s
+Epoch 2	training error: 0.0056	validation error: 0.0087	time: 1767.101 s
+Epoch 3	training error: 0.0046	validation error: 0.0084	time: 1801.688 s
+Epoch 4	training error: 0.004	validation error: 0.0086	time: 1783.141 s
+Epoch 5	training error: 0.0036	validation error: 0.0085	time: 1790.299 s
+Epoch 6	training error: 0.0033	validation error: 0.0085	time: 1796.346 s
+Epoch 7	training error: 0.0031	validation error: 0.0084	time: 1801.917 s
+Epoch 8	training error: 0.0029	validation error: 0.0084	time: 1806.974 s
+Epoch 9	training error: 0.0027	validation error: 0.0085	time: 1812.404 s
+Epoch 10	training error: 0.0027	validation error: 0.0086	time: 1816.731 s
+Epoch 11	training error: 0.0025	validation error: 0.0083	time: 1846.854 s
+Epoch 12	training error: 0.0024	validation error: 0.0084	time: 1824.781 s
+Epoch 13	training error: 0.0023	validation error: 0.0084	time: 1829.159 s
+Epoch 14	training error: 0.0022	validation error: 0.0083	time: 1833.044 s
+Epoch 15	training error: 0.0021	validation error: 0.0083	time: 1837.073 s
+Epoch 16	training error: 0.0021	validation error: 0.0083	time: 1840.743 s
+Epoch 17	training error: 0.002	validation error: 0.0083	time: 1844.714 s
+Epoch 18	training error: 0.0019	validation error: 0.0084	time: 1848.172 s
+Epoch 19	training error: 0.0019	validation error: 0.0083	time: 1851.759 s
+Epoch 20	training error: 0.0018	validation error: 0.0082	time: 1864.263 s
+Epoch 21	training error: 0.0018	validation error: 0.0083	time: 1858.169 s
+Epoch 22	training error: 0.0017	validation error: 0.0081	time: 1861.897 s
+Epoch 23	training error: 0.0017	validation error: 0.0082	time: 1864.461 s
+Epoch 24	training error: 0.0017	validation error: 0.0083	time: 1868.0 s
+Epoch 25	training error: 0.0016	validation error: 0.0082	time: 1870.809 s
+Epoch 26	training error: 0.0016	validation error: 0.0081	time: 1874.765 s
+Epoch 27	training error: 0.0015	validation error: 0.0081	time: 1876.526 s
+Epoch 28	training error: 0.0015	validation error: 0.0082	time: 1879.808 s
+Epoch 29	training error: 0.0015	validation error: 0.0081	time: 1883.349 s
+Epoch 30	training error: 0.0015	validation error: 0.008	time: 1885.558 s
+Epoch 31	training error: 0.0014	validation error: 0.0086	time: 1888.178 s
+Epoch 32	training error: 0.0014	validation error: 0.0084	time: 1890.921 s
+Epoch 33	training error: 0.0014	validation error: 0.0083	time: 1893.87 s
+Epoch 34	training error: 0.0013	validation error: 0.0082	time: 1896.777 s
+Epoch 35	training error: 0.0013	validation error: 0.0081	time: 1899.193 s
+Epoch 36	training error: 0.0013	validation error: 0.0083	time: 1901.689 s
+Epoch 37	training error: 0.0013	validation error: 0.0081	time: 1903.81 s
+Epoch 38	training error: 0.0013	validation error: 0.0082	time: 1905.818 s
+Epoch 39	training error: 0.0012	validation error: 0.0082	time: 1908.032 s
+Epoch 40	training error: 0.0012	validation error: 0.008	time: 1910.009 s
+# Best epoch: 30	train error: 0.0015	validation error: 0.008
+# Time for training: 1234.617 min
+# Done!
