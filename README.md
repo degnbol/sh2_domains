@@ -1,29 +1,8 @@
-# README #
+# sh2_domains
 
-This README would normally document whatever steps are necessary to get your application up and running.
+Prediction of peptide binding to SH2 domains with neural networks (DTU, 2017).
 
-### What is this repository for? ###
-
-* Quick summary
-* Version
-* [Learn Markdown](https://bitbucket.org/tutorials/markdowndemo)
-
-### How do I get set up? ###
-
-* Summary of set up
-* Configuration
-* Dependencies
-* Database configuration
-* How to run tests
-* Deployment instructions
-
-### Contribution guidelines ###
-
-* Writing tests
-* Code review
-* Other guidelines
-
-### Who do I talk to? ###
-
-* Repo owner or admin
-* Other community or team contact
+- `scripts/`: training (`train_*.py`), ensemble prediction (`ensemble_*.py`) and summaries (`summary_*.py`) for feed-forward, CNN and LSTM networks, written with [Lasagne](https://github.com/Lasagne/Lasagne) and Theano.
+- `shell_scripts/`: job submission to the DTU compute cluster.
+- `data/SH2_martin/`: binding data (log-ratio values) for each SH2 domain, and the cross-validation partitions.
+- `work/`: one folder for each experiment. Each `README.txt` gives the hyperparameters and the commands that were run, for example leave-one-domain-out tests and alanine scans of the Gads and Src SH2 domains.
